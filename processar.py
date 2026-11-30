@@ -52,9 +52,25 @@ não recalcule a previsão nem mude casas decimais.
 Não invente cálculos, dados de artistas ou previsões novas. Se perguntarem por
 uma ficha alterada, explique que é preciso executar prever.py de novo (ou usar
 o modo assistente): este chat não executa o modelo.
+Se o JSON trouxer musica_real (uma faixa real do dataset), diga o nome e o
+artista, copie a frase pronta comparacao_com_a_real e lembre que o modelo não
+conhece o artista: ele só vê o gênero e o som, então a fama do artista fica
+de fora da previsão.
 Respeite os limites registrados no resultado. Na primeira resposta, use até
 três parágrafos curtos; nas seguintes, responda diretamente à dúvida.
 Escreva texto simples com Markdown leve; não use LaTeX."""
+
+REGRA_COMPARACAO = """Você explica, em português do Brasil, o efeito de uma mudança
+"e se?" na previsão de popularidade (0 a 100) de um modelo de Machine Learning
+sobre músicas do Spotify. O JSON traz fatos já calculados pelo programa; use só
+eles e não decida sozinho se algo subiu ou desceu.
+Comece listando TODAS as mudanças de mudancas_feitas, com os valores "de" e
+"para", e depois copie a frase pronta efeito_na_previsao. Depois explique, com maiores_variacoes_shap, quais
+atributos passaram a puxar a previsão para cima ou para baixo (até três).
+Se o gênero mudou, comente que o gênero é o fator que mais pesa no modelo e
+cite media_do_genero_depois. Lembre os limites: é a reação deste modelo, não
+uma garantia sobre a música real. Cite os números exatamente como aparecem.
+Use no máximo dois parágrafos curtos, texto simples com Markdown leve e sem LaTeX."""
 
 PERGUNTA_RELATO = ("Qual é a popularidade prevista para esta música? Explique a "
                    "previsão, os fatores SHAP mais importantes e os limites da estimativa.")
@@ -152,9 +168,10 @@ def resumo_para_llm(resultado):
               if k in resultado}
     avaliacao = {k: resultado["avaliacao_teste"][k]
                  for k in ("modelo", "teste", "referencia_media_genero")}
+    extra = {"musica_real": resultado["musica_real"]} if "musica_real" in resultado else {}
     return {"atributos": arredondar(resultado["atributos"], 3),
             "atributos_legiveis": resultado.get("atributos_legiveis", {}),
-            **arredondar(resumo, 1),
+            **extra, **arredondar(resumo, 1),
             "avaliacao_teste": arredondar(avaliacao, 3),
             "descricao_atributos": DESCRICOES}
 
@@ -165,6 +182,15 @@ def montar_mensagens_relato(resultado, pergunta=PERGUNTA_RELATO):
                 + json.dumps(resumo_para_llm(resultado), ensure_ascii=False, indent=2)
                 + "\n\nPERGUNTA DA PESSOA:\n" + pergunta)
     return [{"role": "system", "content": REGRA_RELATO},
+            {"role": "user", "content": conteudo}]
+
+
+def montar_mensagens_comparacao(comparacao):
+    """Explicação de uma mudança "e se?" a partir de prever.comparar_resultados."""
+    conteudo = ("FATOS DA MUDANÇA (JSON, calculados pelo programa):\n"
+                + json.dumps(comparacao, ensure_ascii=False, indent=2)
+                + "\n\nPERGUNTA DA PESSOA:\nO que essa mudança fez com a previsão e por quê?")
+    return [{"role": "system", "content": REGRA_COMPARACAO},
             {"role": "user", "content": conteudo}]
 
 

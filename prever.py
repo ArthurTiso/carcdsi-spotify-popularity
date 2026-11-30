@@ -23,7 +23,7 @@ import pandas as pd
 import shap
 import sklearn
 
-from config import (ARQUIVO_MODELO, ATRIBUTOS, BINARIAS, DESCRICOES, NUMERICAS, PASTA,
+from config import (ALVO, ARQUIVO_MODELO, ATRIBUTOS, BINARIAS, DESCRICOES, NUMERICAS, PASTA,
                     PASTA_RESULTADOS)
 
 # Limites de domínio de cada atributo numérico (definição do Spotify).
@@ -225,6 +225,85 @@ def prever(ficha, artefato):
         "origem": artefato["origem"],
         "versoes": {**artefato["versoes"], "shap": shap.__version__},
         "limites": LIMITES_INTERPRETACAO,
+    }
+
+
+def ficha_de_linha(linha, artefato):
+    """Ficha a partir de uma faixa real do dataset (linha do CSV limpo).
+
+    Valores inválidos que viraram ausentes em preparar.py (tempo 0, compasso
+    0/1) recebem o valor típico do gênero. Retorna (ficha, campos_preenchidos).
+    """
+    parcial = {"track_genre": linha["track_genre"]}
+    for campo in ATRIBUTOS:
+        if campo == "track_genre":
+            continue
+        valor = linha[campo]
+        if pd.isna(valor):
+            continue  # completar_ficha preenche
+        parcial[campo] = float(valor) if campo in NUMERICAS else int(valor)
+    ficha, preenchidos = completar_ficha(parcial, artefato)
+    return validar_ficha(ficha, artefato), preenchidos
+
+
+def anexar_musica_real(resultado, linha):
+    """Acrescenta ao resultado a identidade e a popularidade real da faixa,
+    com a frase de erro já calculada (a LLM não decide acima/abaixo)."""
+    previsto = resultado["previsao"]["popularidade_prevista"]
+    real = int(linha[ALVO])
+    erro = round(previsto - real, 1)
+    if erro == 0:
+        frase = f"a previsão ({previsto:.1f}) acertou a popularidade real ({real})"
+    else:
+        frase = (f"a previsão ({previsto:.1f}) ficou {abs(erro):.1f} pontos "
+                 f"{'acima' if erro > 0 else 'abaixo'} da popularidade real ({real})")
+    return {**resultado, "musica_real": {
+        "artista": linha["artists"].replace(";", ", "), "musica": linha["track_name"],
+        "album": linha["album_name"], "popularidade_real": real,
+        "comparacao_com_a_real": frase,
+        "observacao": "o modelo não usa o nome do artista; ele só vê gênero e som"}}
+
+
+def comparar_resultados(original, modificado):
+    """Fatos prontos sobre uma mudança "e se?" (a LLM só redige a partir deles)."""
+    p0 = original["previsao"]["popularidade_prevista"]
+    p1 = modificado["previsao"]["popularidade_prevista"]
+    mudancas = []
+    for campo in ATRIBUTOS:
+        antes, depois = original["atributos"][campo], modificado["atributos"][campo]
+        if antes != depois:
+            if campo == "key":
+                antes, depois = TONS[antes], TONS[depois]
+            elif campo in ("explicit", "mode"):
+                nomes = ({0: "não", 1: "sim"} if campo == "explicit" else {0: "menor", 1: "maior"})
+                antes, depois = nomes[antes], nomes[depois]
+            elif isinstance(antes, float):
+                antes, depois = round(antes, 3), round(depois, 3)
+            mudancas.append({"atributo": campo, "de": antes, "para": depois})
+    c0 = original["explicacao_shap"]["contribuicoes_por_atributo"]
+    c1 = modificado["explicacao_shap"]["contribuicoes_por_atributo"]
+    delta = {a: round(c1[a] - c0[a], 2) for a in c0}
+    delta = dict(sorted(((a, v) for a, v in delta.items() if abs(v) >= 0.05),
+                        key=lambda kv: -abs(kv[1]))[:6])
+    diferenca = round(p1 - p0, 1)
+    if diferenca == 0:
+        frase = f"a previsão não mudou ({p0:.1f})"
+    else:
+        frase = (f"a previsão {'subiu' if diferenca > 0 else 'desceu'} {abs(diferenca):.1f} "
+                 f"pontos, de {p0:.1f} para {p1:.1f}")
+    return {
+        "mudancas_feitas": mudancas,
+        "previsao_antes": round(p0, 1), "previsao_depois": round(p1, 1),
+        "efeito_na_previsao": frase,
+        "maiores_variacoes_shap": delta,
+        "maiores_variacoes_shap_significa": (
+            "quanto a contribuição SHAP de cada atributo mudou (pontos); positivo = passou "
+            "a puxar a previsão mais para cima"),
+        "genero_antes": original["atributos"]["track_genre"],
+        "genero_depois": modificado["atributos"]["track_genre"],
+        "media_do_genero_depois": modificado["contexto_treino"]["popularidade_media_do_genero"],
+        "limites": ["mostra como ESTE modelo reage à mudança; não garante que a música "
+                    "real mudaria de popularidade", LIMITES_INTERPRETACAO[2]],
     }
 
 

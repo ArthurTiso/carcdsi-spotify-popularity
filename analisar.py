@@ -352,11 +352,28 @@ def figura_contrafactual(resultado, oscilacao):
 
 
 # ------------------------------------------------------------ gêmeos sonoros
+def padronizar_som(dados):
+    """Atributos contínuos de som em escala padronizada (z), para distâncias."""
+    z = dados[SOM_CONTINUO].fillna(dados[SOM_CONTINUO].median())
+    return (z - z.mean()) / z.std()
+
+
+def vizinhos_sonoros(dados, z, indice, k=8):
+    """As k faixas do mesmo gênero que soam mais parecido com `indice`,
+    excluindo versões da mesma música (grupo_id). Usada pelo app."""
+    linha = dados.loc[indice]
+    mesmo_genero = dados.index[(dados["track_genre"] == linha["track_genre"])
+                               & (dados[GRUPO] != linha[GRUPO])]
+    dist = np.sqrt(((z.loc[mesmo_genero] - z.loc[indice]) ** 2).sum(axis=1))
+    perto = dist.nsmallest(k).index
+    return dados.loc[perto, ["artists", "track_name", "album_name", ALVO]].assign(
+        distancia=dist[perto].round(3))
+
+
 def vizinhos_no_genero(dados, k=10):
     """k vizinhos mais próximos de cada faixa, no espaço de som padronizado,
     dentro do mesmo gênero. Retorna (índices, distâncias) com rótulos de linha."""
-    z = dados[SOM_CONTINUO].fillna(dados[SOM_CONTINUO].median())
-    z = (z - z.mean()) / z.std()
+    z = padronizar_som(dados)
     indices, distancias = {}, {}
     for _, grupo in dados.groupby("track_genre"):
         nn = NearestNeighbors(n_neighbors=min(k + 1, len(grupo))).fit(z.loc[grupo.index])

@@ -1,11 +1,14 @@
 """Etapa 6 · Interface de demonstração (Streamlit).
 
-Três abas:
-  1. Formulário  - escolha o gênero e os atributos, veja a previsão e o SHAP,
+Quatro abas:
+  1. Explorar músicas - escolha uma música real do conjunto de teste (nunca
+                   vista no treino), compare a popularidade real com a prevista,
+                   simule mudanças ("e se?") e veja músicas que soam parecido.
+  2. Formulário  - escolha o gênero e os atributos, veja a previsão e o SHAP,
                    peça a explicação da LLM e converse sobre o resultado.
-  2. Assistente  - descreva a música em texto; a LLM chama o modelo de ML
+  3. Assistente  - descreva a música em texto; a LLM chama o modelo de ML
                    (tool calling) e explica o resultado.
-  3. Sobre       - métricas dos modelos e figuras da análise.
+  4. Sobre       - métricas dos modelos e figuras da análise.
 
 Execução:  streamlit run app.py
 (Para as funções de LLM, configure NVIDIA_API_KEY no mesmo terminal antes.)
@@ -13,15 +16,22 @@ Execução:  streamlit run app.py
 import json
 import os
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import streamlit as st
 
+import numpy as np
+
 import processar
-from config import DESCRICOES, PASTA_FIGURAS, PASTA_RESULTADOS
+from analisar import padronizar_som, vizinhos_sonoros
+from config import ALVO, DESCRICOES, PASTA_FIGURAS, PASTA_RESULTADOS
 from explorar import AZUL, TEXTO_2, VERMELHO
-from prever import TONS, carregar_artefato, completar_ficha, prever, validar_ficha
+from prever import (TONS, anexar_musica_real, carregar_artefato, comparar_resultados,
+                    ficha_de_linha, prever, validar_ficha)
+from treinar import carregar_dados, divisao_principal
+
+# Músicas conhecidas do conjunto de teste, sugeridas quando a busca está vazia.
+SUGESTOES = [("Frank Ocean", "Lost"), ("Billie Eilish", "idontwannabeyouanymore"),
+             ("Rammstein", "Rosenrot"), ("Arctic Monkeys", "Star Treatment"),
+             ("Anitta", "Downtown"), ("Jorge & Mateus", "Amor Covarde")]
 
 CONTROLES = {  # campo: (rótulo, mínimo, máximo, passo)
     "danceability": ("Dançabilidade", 0.0, 1.0, 0.01),
@@ -54,26 +64,50 @@ def cliente_llm():
 
 
 def grafico_shap(resultado):
+    """Barras SHAP em Vega-Lite: desenhadas no navegador (sem arquivo de imagem
+    temporário, que às vezes chegava quebrado após atualizar a página)."""
     shap_ = resultado["explicacao_shap"]
-    contrib = list(shap_["contribuicoes_por_atributo"].items())[:10][::-1]
-    nomes, valores = [c[0] for c in contrib], [c[1] for c in contrib]
-    fig, ax = plt.subplots(figsize=(6, 3.6))
-    ax.barh(nomes, valores, color=[AZUL if v >= 0 else VERMELHO for v in valores],
-            height=0.65)
-    for i, v in enumerate(valores):
-        ax.text(v, i, f" {v:+.1f} " if v >= 0 else f" {v:+.1f} ", va="center",
-                ha="left" if v >= 0 else "right", fontsize=8, color=TEXTO_2)
-    ax.axvline(0, color=TEXTO_2, linewidth=0.8)
-    limite = max(abs(min(valores)), abs(max(valores))) * 1.3 or 1
-    ax.set_xlim(-limite, limite)
-    ax.set_xlabel("pontos de popularidade (SHAP)")
-    ax.set_title(f"Partindo da média {shap_['valor_base']:.1f}: o que somou e o que tirou",
-                 fontsize=10, loc="left")
-    for lado in ("top", "right"):
-        ax.spines[lado].set_visible(False)
-    ax.tick_params(axis="y", length=0)
-    fig.tight_layout()
-    return fig
+    contrib = list(shap_["contribuicoes_por_atributo"].items())[:10]
+    valores = [{"atributo": a, "valor": round(v, 2), "ordem": n,
+                "efeito": "aumenta" if v >= 0 else "diminui", "rotulo": f"{v:+.1f}"}
+               for n, (a, v) in enumerate(contrib)]
+    limite = max(abs(v) for _, v in contrib) * 1.3 or 1
+    # Ordem explícita (maior |contribuição| no topo): ordenar por campo em cada
+    # camada filtrada embaralhava o eixo e escondia rótulos.
+    eixo_y = {"field": "atributo", "type": "nominal", "sort": [a for a, _ in contrib],
+              "title": None, "axis": {"ticks": False, "domain": False, "labelColor": TEXTO_2,
+                                      "labelLimit": 160, "labelOverlap": False}}
+    eixo_x = {"field": "valor", "type": "quantitative", "scale": {"domain": [-limite, limite]},
+              "title": "pontos de popularidade (SHAP)",
+              "axis": {"grid": True, "gridColor": "#e4e3df", "labelColor": TEXTO_2,
+                       "titleColor": TEXTO_2}}
+    return {
+        "title": {"text": f"Partindo da média {shap_['valor_base']:.1f}: o que somou e o que tirou",
+                  "anchor": "start", "fontSize": 13},
+        "data": {"values": valores}, "height": {"step": 26}, "width": 520,
+        "layer": [
+            {"mark": {"type": "bar", "cornerRadiusEnd": 3},
+             "encoding": {"y": eixo_y, "x": eixo_x,
+                          "color": {"field": "efeito", "legend": None,
+                                    "scale": {"domain": ["aumenta", "diminui"],
+                                              "range": [AZUL, VERMELHO]}},
+                          "tooltip": [{"field": "atributo", "title": "atributo"},
+                                      {"field": "valor", "title": "pontos (SHAP)"}]}},
+            {"transform": [{"filter": "datum.valor >= 0"}],
+             "mark": {"type": "text", "align": "left", "dx": 4, "color": TEXTO_2},
+             "encoding": {"y": eixo_y, "x": eixo_x, "text": {"field": "rotulo"}}},
+            {"transform": [{"filter": "datum.valor < 0"}],
+             "mark": {"type": "text", "align": "right", "dx": -4, "color": TEXTO_2},
+             "encoding": {"y": eixo_y, "x": eixo_x, "text": {"field": "rotulo"}}},
+            {"mark": {"type": "rule", "color": TEXTO_2}, "data": {"values": [{"x": 0}]},
+             "encoding": {"x": {"field": "x", "type": "quantitative"}}},
+        ],
+        "config": {"view": {"stroke": None}},
+    }
+
+
+def mostrar_shap(resultado):
+    st.vega_lite_chart(grafico_shap(resultado), width="content")
 
 
 def mostrar_resultado(resultado, preenchidos=None):
@@ -88,9 +122,7 @@ def mostrar_resultado(resultado, preenchidos=None):
               f"{ctx['popularidade_media_do_genero']:.1f}",
               delta=f"{p['popularidade_prevista'] - ctx['popularidade_media_do_genero']:+.1f}",
               help=ctx["posicao_do_genero"])
-    figura = grafico_shap(resultado)
-    st.pyplot(figura, width="content")
-    plt.close(figura)
+    mostrar_shap(resultado)
     if preenchidos:
         st.caption("Preenchidos com o valor típico do gênero: " + ", ".join(preenchidos))
     with st.expander("Resultado completo (JSON enviado à LLM)"):
@@ -100,6 +132,176 @@ def mostrar_resultado(resultado, preenchidos=None):
 def aviso_llm():
     st.info("Para usar a LLM, configure a variável **NVIDIA_API_KEY** no terminal "
             "e reinicie o app (veja o README).")
+
+
+def chamar_llm(mensagens):
+    """Chama a LLM e devolve o texto, ou None (com aviso) se não for possível."""
+    llm = cliente_llm()
+    if llm is None:
+        aviso_llm()
+        return None
+    cliente, modelo = llm
+    with st.spinner(f"Consultando {modelo}..."):
+        try:
+            return processar.responder(cliente, modelo, mensagens).content or ""
+        except Exception as erro:  # sem expor o corpo da resposta do provedor
+            st.error("Chamada não concluída: " + type(erro).__name__)
+            return None
+
+
+# --------------------------------------------------------- explorar músicas
+@st.cache_resource
+def dados_explorar():
+    """Dataset limpo, índices do teste (mesma divisão do treino) e som padronizado."""
+    dados = carregar_dados()
+    _, teste = divisao_principal(dados)
+    return dados, dados.index[teste], padronizar_som(dados)
+
+
+def rotulo_musica(dados, i):
+    linha = dados.loc[i]
+    return (f"{linha['artists'].replace(';', ', ')} — {linha['track_name']} "
+            f"({linha['track_genre']} · real {int(linha[ALVO])})")
+
+
+def escolher_musica(dados, teste):
+    """Busca por nome/artista entre as músicas do teste, ou sorteio."""
+    c1, c2 = st.columns([4, 1])
+    busca = c1.text_input("Buscar música ou artista (só músicas do conjunto de teste)",
+                          placeholder="ex.: Frank Ocean, Rammstein, Anitta")
+    if c2.button("🎲 Sortear", width="stretch"):
+        st.session_state.explorar_sorteio = int(np.random.default_rng().choice(teste))
+    base = dados.loc[teste]
+    if busca.strip():
+        termo = busca.strip().lower()
+        achados = base[base["artists"].str.lower().str.contains(termo, regex=False)
+                       | base["track_name"].str.lower().str.contains(termo, regex=False)]
+        opcoes = achados.sort_values(ALVO, ascending=False).index[:60].tolist()
+        if not opcoes:
+            st.warning("Nenhuma música do conjunto de teste com esse nome ou artista.")
+            return None
+    else:
+        opcoes = [base.index[(base["artists"] == a) & (base["track_name"] == m)][0]
+                  for a, m in SUGESTOES
+                  if ((base["artists"] == a) & (base["track_name"] == m)).any()]
+    sorteada = st.session_state.get("explorar_sorteio")
+    if sorteada is not None and sorteada not in opcoes:
+        opcoes = [sorteada] + opcoes
+    indice = opcoes.index(sorteada) if sorteada in opcoes else 0
+    return st.selectbox("Música", opcoes, index=indice,
+                        format_func=lambda i: rotulo_musica(dados, i))
+
+
+def resultado_da_musica(dados, i, artefato):
+    """Previsão da música real (guardada na sessão para não recalcular)."""
+    cache = st.session_state.setdefault("explorar_cache", {})
+    if i not in cache:
+        ficha, preenchidos = ficha_de_linha(dados.loc[i], artefato)
+        cache[i] = (ficha, preenchidos, anexar_musica_real(prever(ficha, artefato), dados.loc[i]))
+    return cache[i]
+
+
+def simulador_e_se(i, ficha, artefato):
+    """Controles começando nos valores reais. Devolve a ficha modificada."""
+    generos = artefato["categorias"]["track_genre"]
+    nova = dict(ficha)
+    nova["track_genre"] = st.selectbox("Gênero", generos, index=generos.index(ficha["track_genre"]),
+                                       key=f"x_genero_{i}")
+    colunas = st.columns(2)
+    for n, (campo, (rotulo, minimo, maximo, passo)) in enumerate(CONTROLES.items()):
+        real = ficha[campo]
+        inicial = float(min(max(real, minimo), maximo))
+        valor = colunas[n % 2].slider(rotulo, minimo, maximo, value=inicial, step=passo,
+                                      key=f"x_{campo}_{i}", help=DESCRICOES[campo])
+        # Só conta como mudança se o controle se afastou do valor real
+        # (valores fora da faixa do controle aparecem no limite dele).
+        nova[campo] = real if abs(valor - inicial) < passo / 2 else float(valor)
+    c1, c2, c3, c4 = st.columns(4)
+    nova["explicit"] = int(c1.toggle("Conteúdo explícito", value=bool(ficha["explicit"]),
+                                     key=f"x_explicit_{i}"))
+    nova["mode"] = int(c2.toggle("Modo maior", value=bool(ficha["mode"]), key=f"x_mode_{i}"))
+    nova["key"] = c3.selectbox("Tonalidade", range(12), index=ficha["key"],
+                               format_func=lambda k: TONS[k], key=f"x_key_{i}")
+    compassos = artefato["categorias"]["time_signature"]
+    nova["time_signature"] = c4.selectbox("Compasso", compassos,
+                                          index=compassos.index(ficha["time_signature"]),
+                                          format_func=lambda t: f"{t}/4", key=f"x_ts_{i}")
+    return nova
+
+
+def aba_explorar(artefato):
+    st.write("Escolha uma **música real** que o modelo nunca viu no treino, compare a "
+             "popularidade real com a prevista e teste mudanças: o que o modelo faria se "
+             "ela soasse diferente, ou se fosse de outro gênero?")
+    dados, teste, z = dados_explorar()
+    i = escolher_musica(dados, teste)
+    if i is None:
+        return
+    linha = dados.loc[i]
+    ficha, preenchidos, resultado = resultado_da_musica(dados, i, artefato)
+    real, previsto = int(linha[ALVO]), resultado["previsao"]["popularidade_prevista"]
+
+    st.subheader(f"{linha['track_name']} — {linha['artists'].replace(';', ', ')}")
+    st.caption(f"Álbum: {linha['album_name']} · gênero: {linha['track_genre']}")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Popularidade real", real)
+    c2.metric("Prevista pelo modelo", f"{previsto:.1f}", delta=f"{previsto - real:+.1f} vs. real",
+              delta_color="off", help="O modelo vê só o gênero e o som, nunca o artista.")
+    c3.metric(f"Média do gênero '{linha['track_genre']}'",
+              f"{resultado['contexto_treino']['popularidade_media_do_genero']:.1f}")
+    mostrar_shap(resultado)
+    if preenchidos:
+        st.caption("Valor inválido no dataset, preenchido com o típico do gênero: "
+                   + ", ".join(preenchidos))
+    relatos = st.session_state.setdefault("explorar_relatos", {})
+    if i not in relatos and st.button("Explicar esta previsão com a LLM", key=f"rel_{i}"):
+        texto = chamar_llm(processar.montar_mensagens_relato(resultado))
+        if texto is not None:
+            relatos[i] = texto
+    if i in relatos:
+        st.chat_message("assistant").markdown(relatos[i])
+
+    st.divider()
+    st.subheader("E se…?")
+    st.caption("Os controles começam com os valores reais da música. Mude o som ou o gênero.")
+    nova = simulador_e_se(i, ficha, artefato)
+    if nova == ficha:
+        st.info("Mude algum controle para ver como o modelo reage.")
+    else:
+        try:
+            modificado = prever(validar_ficha(nova, artefato), artefato)
+        except ValueError as erro:
+            st.error(str(erro))
+            modificado = None
+        if modificado:
+            comparacao = comparar_resultados(resultado, modificado)
+            novo = modificado["previsao"]["popularidade_prevista"]
+            m1, m2 = st.columns(2)
+            m1.metric("Nova previsão", f"{novo:.1f}", delta=f"{novo - previsto:+.1f}")
+            m2.metric("Mudanças", len(comparacao["mudancas_feitas"]))
+            st.write("; ".join(f"**{m['atributo']}**: {m['de']} → {m['para']}"
+                               for m in comparacao["mudancas_feitas"]))
+            chave = (i, tuple(sorted(nova.items())))
+            explicacoes = st.session_state.setdefault("explorar_e_se", {})
+            if chave not in explicacoes and st.button("Explicar a mudança com a LLM"):
+                texto = chamar_llm(processar.montar_mensagens_comparacao(comparacao))
+                if texto is not None:
+                    explicacoes[chave] = texto
+            if chave in explicacoes:
+                st.chat_message("assistant").markdown(explicacoes[chave])
+
+    st.divider()
+    st.subheader("Músicas que soam como esta")
+    vizinhas = vizinhos_sonoros(dados, z, i, k=8)
+    pops = vizinhas[ALVO]
+    st.write(f"As 8 músicas do mesmo gênero com som mais parecido têm popularidade de "
+             f"**{pops.min()} a {pops.max()}** (mediana {pops.median():.0f}); esta tem **{real}**. "
+             "Som parecido não garante popularidade parecida.")
+    st.dataframe(vizinhas.rename(columns={"artists": "Artista", "track_name": "Música",
+                                          "album_name": "Álbum", ALVO: "Popularidade",
+                                          "distancia": "Distância sonora"})
+                 .assign(Artista=lambda t: t["Artista"].str.replace(";", ", ")),
+                 hide_index=True, width="stretch")
 
 
 # ------------------------------------------------------------------ páginas
@@ -253,7 +455,10 @@ def main():
         st.write(f"`{llm[1]}`" if llm else "não configurada")
         if os.getenv("LLM_BASE_URL"):
             st.caption(f"Serviço: {os.getenv('LLM_BASE_URL')}")
-    aba1, aba2, aba3 = st.tabs(["Formulário", "Assistente (texto livre)", "Sobre o modelo"])
+    aba0, aba1, aba2, aba3 = st.tabs(["Explorar músicas", "Formulário",
+                                      "Assistente (texto livre)", "Sobre o modelo"])
+    with aba0:
+        aba_explorar(artefato)
     with aba1:
         aba_formulario(artefato)
     with aba2:
