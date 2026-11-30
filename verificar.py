@@ -112,6 +112,13 @@ def main():
     if checar("Modelo treinado", modelo_existe):
         checar("Previsão + SHAP (ficha.json)", previsao)
         checar("Validação da ficha", validacao)
+    analise = PASTA / "resultados" / "analise.json"
+    if analise.exists():
+        checar("Análises do artigo (analisar.py)", lambda: ", ".join(sorted(
+            k for k in json.loads(analise.read_text(encoding="utf-8"))
+            if k in ("camadas", "generos", "contrafactual", "gemeos"))))
+    else:
+        print("[ -- ] Análises do artigo ainda não geradas (execute analisar.py)")
     if args.llm:
         checar("LLM (NVIDIA)", llm)
     else:

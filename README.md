@@ -23,6 +23,10 @@ em texto livre em uma previsão (*tool calling*).
 dataset.csv ─► preparar.py ─► explorar.py ─► treinar.py ─► prever.py ─► processar.py / app.py
  (Kaggle)       limpeza        gráficos EDA   5 modelos +    ficha.json →   LLM explica e
                                               CV agrupada    previsão+SHAP  conversa
+                                                  │
+                                                  └─► analisar.py: fatores da popularidade
+                                                      (gênero × som × artista, gêneros,
+                                                       contrafactual, gêmeos sonoros)
 ```
 
 | Script | O que faz | Gera |
@@ -32,7 +36,8 @@ dataset.csv ─► preparar.py ─► explorar.py ─► treinar.py ─► preve
 | `treinar.py` | Dummy, média do gênero, Ridge, Random Forest e HistGradientBoosting; ajuste por validação cruzada agrupada (5 folds); métricas; importância por permutação; experimentos | `modelos/modelo.joblib`, `resultados/metricas.json`, `resultados/figuras/06..09_*.png` |
 | `prever.py` | lê `ficha.json`, valida, prevê e explica com SHAP | `resultado.json` |
 | `processar.py` | LLM: relato, chat e assistente com *tool calling* | — |
-| `app.py` | interface Streamlit para demonstração | — |
+| `analisar.py` | análises do artigo: quanto explicam gênero, som e artista; perfil dos 114 gêneros; experimento contrafactual; gêmeos sonoros | `resultados/analise.json`, `resultados/figuras/10..13_*.png` |
+| `app.py` | interface Streamlit: explorar músicas reais (real × previsto, "e se?", músicas que soam parecido), formulário e assistente | — |
 | `verificar.py` | confere instalação, dados, modelo, previsão e (com `--llm`) a chave | — |
 | `avaliar_llm.py` | mede se a LLM cita só números que existem no resultado | `resultados/avaliacao_llm.json` |
 | `config.py` | caminhos, colunas e semente compartilhados | — |
@@ -75,14 +80,48 @@ Hiperparâmetros escolhidos por validação cruzada agrupada (5 folds).
   tonalidade errada, LaTeX no texto) eram intermitentes e foram tratados por
   construção: comparações e nomes são calculados pelo programa, não pela LLM.
 
+#### Fatores da popularidade (`analisar.py`)
+
+**Quanto cada fator explica** (média de 5 divisões; o artista entra só nesta
+análise, não no sistema):
+
+| Previsão a partir de | R² | MAE | Explica da variação dentro do gênero |
+|---|---:|---:|---:|
+| só a média do gênero | 0,435 | 9,81 | — |
+| gênero + som (o sistema) | 0,471 | 9,26 | 6,4% |
+| gênero + histórico do artista | 0,575 | 7,96 | 24,8% |
+| gênero + som + artista | 0,602 | 7,38 | 29,5% |
+
+- **Quem canta pesa ~4 vezes mais do que como a música soa:** o artista
+  acrescenta 0,14 de R²; o som, 0,04. Para artistas que não aparecem no
+  treino (11% do teste) não há histórico, e o sistema (gênero + som) fica com
+  R² 0,41.
+- **Os gêneros são diferentes entre si:** em 79 dos 114, o artista explica
+  bem mais do que o som; em 8 (clássica, sleep, edm…), o som explica mais; e
+  12 são "planos", com popularidade quase constante — entre eles **os seis
+  gêneros brasileiros** (brazil, forró, MPB, pagode, samba, sertanejo).
+- **Contrafactual:** trocar o som de uma música pelo de músicas reais do mesmo
+  gênero move a previsão em 18 pontos (mediana); trocar para um gênero
+  sonoramente vizinho, 26; para qualquer gênero, 53. Um atributo sozinho
+  (do p10 ao p90 do gênero) move só de 1 a 2,3 pontos.
+- **Gêmeos sonoros:** a música mais parecida no som, de outro artista e do
+  mesmo gênero, difere em 6 pontos de popularidade (mediana) — quase o mesmo
+  que uma faixa sorteada do gênero (7). Ex.: "Radio", do Rammstein (70) ×
+  "Tokyo House Party", do Area 11 (28); "Dernière danse", da Indila (76) ×
+  "Mon frère", de Zed Yun Pavarotti (33).
+
 A popularidade depende de fatores que não estão nos dados (artista, marketing,
 playlists, data de lançamento); um R² moderado é um limite do problema, não
 uma falha do modelo. Detalhes e justificativas em
 [`docs/decisoes.md`](docs/decisoes.md).
 
-| Formulário + SHAP + explicação da LLM | Assistente com *tool calling* |
+#### Interface
+
+| Música real: popularidade real × prevista e SHAP | "E se…?" com explicação da LLM |
 |---|---|
-| ![Previsão com SHAP e explicação da LLM](docs/imagens/interface_previsao_shap_llm.png) | ![Assistente em texto livre](docs/imagens/interface_assistente.png) |
+| ![Lost, de Frank Ocean: real 85, prevista 67](docs/imagens/explorar_real_x_previsto.png) | ![Simulador e se](docs/imagens/explorar_e_se.png) |
+| **Músicas que soam como esta** | **Assistente com *tool calling*** |
+| ![Vizinhas sonoras](docs/imagens/explorar_vizinhas.png) | ![Assistente em texto livre](docs/imagens/interface_assistente.png) |
 
 Figuras da análise e dos modelos: [`resultados/figuras/`](resultados/figuras/).
 
@@ -99,6 +138,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe preparar.py
 .\.venv\Scripts\python.exe explorar.py
 .\.venv\Scripts\python.exe treinar.py
+.\.venv\Scripts\python.exe analisar.py
 .\.venv\Scripts\python.exe prever.py
 $env:NVIDIA_API_KEY = "nvapi-..."
 .\.venv\Scripts\python.exe verificar.py --llm
@@ -114,6 +154,7 @@ python3.14 -m venv .venv
 .venv/bin/python preparar.py
 .venv/bin/python explorar.py
 .venv/bin/python treinar.py
+.venv/bin/python analisar.py
 .venv/bin/python prever.py
 export NVIDIA_API_KEY="nvapi-..."
 .venv/bin/python verificar.py --llm
@@ -126,6 +167,8 @@ Observações:
 - `treinar.py` leva cerca de 20 minutos em 4 núcleos (busca de hiperparâmetros e experimentos). Para testar
   o código mais rápido: `treinar.py --rapido`. Para o experimento com a
   popularidade zero no modelo principal: `treinar.py --com-zeros`.
+- `analisar.py` leva cerca de 3 minutos e precisa do modelo treinado. Para
+  rodar só uma parte: `analisar.py --parte camadas|generos|contrafactual|gemeos`.
 - `processar.py` tem três modos: `--modo relato` (explica `resultado.json`),
   `--modo chat` (relato + conversa) e `--modo assistente` (descreva a música
   em texto; a LLM chama o modelo de ML).
@@ -138,7 +181,7 @@ Observações:
 
 ```
 ├── config.py, preparar.py, explorar.py, treinar.py, prever.py, processar.py, app.py
-├── verificar.py, avaliar_llm.py
+├── analisar.py, verificar.py, avaliar_llm.py
 ├── ficha.json               # exemplo de entrada para prever.py
 ├── requirements.txt         # versões fixas
 ├── dados/
@@ -184,7 +227,8 @@ into a prediction (*tool calling*).
 | `treinar.py` | Dummy, genre-mean, Ridge, Random Forest and HistGradientBoosting; grouped 5-fold cross-validation; test metrics; permutation importance; extra experiments |
 | `prever.py` | reads `ficha.json`, validates it, predicts and explains with SHAP → `resultado.json` |
 | `processar.py` | LLM: report, chat and tool-calling assistant |
-| `app.py` | Streamlit demo interface |
+| `analisar.py` | article analyses: how much genre, sound and artist explain; profile of the 114 genres; counterfactual experiment; "sound twins" |
+| `app.py` | Streamlit interface: explore real songs (actual × predicted, "what if?", similar-sounding songs), form and assistant |
 | `verificar.py` | checks installation, data, model, prediction and (with `--llm`) the API key |
 | `avaliar_llm.py` | measures whether the LLM only cites numbers present in the model output |
 
@@ -220,6 +264,16 @@ Hyperparameters chosen by grouped 5-fold cross-validation.
   comparisons, wrong key names, LaTeX) were fixed by design: comparisons and
   names are computed by the program, not by the LLM.
 
+**Popularity factors (`analisar.py`, 5 splits):** genre alone R² 0.435 →
++ sound (the system) 0.471 → + artist history 0.575 → all 0.602. Who performs
+matters ~4× more than how the song sounds. In 79 of 114 genres the artist
+explains far more than sound; 12 genres are "flat" (almost constant
+popularity), including all six Brazilian ones. Swapping a song's sound for
+real profiles of its genre moves the prediction by 18 points (median);
+switching genre, 26–53. The most similar-sounding song by another artist
+differs by 6 popularity points (median), about the same as a random song of
+the genre (7).
+
 ### How to run
 
 Requirements: **Python 3.14** and an NVIDIA API key (build.nvidia.com) for the
@@ -231,6 +285,7 @@ python3.14 -m venv .venv
 .venv/bin/python preparar.py
 .venv/bin/python explorar.py
 .venv/bin/python treinar.py          # ~20 min on 4 cores; --rapido for a quick test
+.venv/bin/python analisar.py         # ~3 min; factor analyses for the article
 .venv/bin/python prever.py
 export NVIDIA_API_KEY="nvapi-..."
 .venv/bin/python processar.py --modo relato    # or: chat | assistente

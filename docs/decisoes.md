@@ -218,3 +218,94 @@ Leitura honesta dos resultados:
   conferidos manualmente no terminal e na interface.
 - Limitações: uma única LLM e um único tipo de pergunta (o relato inicial); as
   respostas do chat e do assistente foram verificadas só manualmente.
+
+## D8 · Fatores da popularidade (analisar.py)
+
+Análises para responder "o que faz uma música ser popular?" e "até onde dá
+para prever?", usando só o dataset e o modelo salvo. Resultados em
+`resultados/analise.json` e figuras 10–13.
+
+### Camadas: gênero × som × artista (5 divisões)
+
+- **Método.** Nas mesmas 5 divisões agrupadas dos experimentos de D6:
+  (1) média do gênero; (2) o modelo do sistema (gênero + som);
+  (3) média do gênero + desvio do artista; (4) o mesmo HistGradientBoosting
+  com o desvio do artista como atributo extra.
+- **Desvio do artista:** média de (popularidade − média do gênero) das faixas
+  do artista principal **no treino**, encolhida por n/(n+5) (artista com
+  poucas faixas pesa menos); artista sem faixas no treino recebe 0. Para as
+  linhas do próprio treino, o desvio é calculado fora da dobra (GroupKFold),
+  para o modelo não aprender com o próprio alvo.
+- **O artista entra só nesta análise.** O sistema continua prevendo por gênero
+  e som, como declarado na Atividade 2.
+
+| Camada | R² | MAE | R² intra-gênero | R² artista visto no treino | R² artista novo |
+|---|---:|---:|---:|---:|---:|
+| gênero | 0,435 ± 0,005 | 9,81 | 0 | 0,442 | 0,373 |
+| gênero + som | 0,471 ± 0,005 | 9,26 | 0,064 | 0,478 | 0,409 |
+| gênero + artista | 0,575 ± 0,009 | 7,96 | 0,248 | 0,597 | 0,373 |
+| gênero + som + artista | 0,602 ± 0,010 | 7,38 | 0,295 | 0,619 | 0,443 |
+
+- 89% das faixas do teste são de artistas presentes no treino.
+- Leitura: **o artista acrescenta ~4× mais que o som** (+0,14 × +0,036).
+- Observação para a discussão (hipótese): para artistas novos, o modelo com
+  artista prevê melhor (0,443) que o modelo só de som (0,409), embora o
+  desvio deles seja 0. Uma explicação plausível é que, ao "descontar" o
+  artista no treino, o modelo atribui ao som só o que é do som.
+
+### Perfil dos 114 gêneros (tipologia)
+
+- R² intra-gênero do som e do artista calculado por gênero, juntando as
+  previsões de teste das 5 divisões.
+- Regra: **plano** se o desvio-padrão da popularidade no gênero < 6 pontos;
+  **de artista** se o R² do artista ≥ R² do som + 0,10; **de som** se o R² do
+  som ≥ o do artista; **misto** no resto. Os limites (6 e 0,10) são escolhas
+  descritivas, não resultado de teste estatístico.
+- Resultado: 79 de artista, 15 mistos, 12 planos, 8 de som. Medianas por
+  gênero: som 0,024, artista 0,209. O som piora a previsão (R² intra < 0) em
+  46 gêneros; o artista, em 5.
+- Os **seis gêneros brasileiros** (brazil, forró, MPB, pagode, samba,
+  sertanejo) são todos "planos" (desvio de 3,6 a 4,8 pontos): nesta amostra,
+  quase todas as faixas deles têm popularidade parecida (~39–48), então nem
+  som nem artista têm muito o que explicar. É uma característica da coleta,
+  não uma conclusão sobre a música brasileira.
+
+### Contrafactual: mexer no som × mexer no gênero
+
+- 2.000 músicas sorteadas do teste, modelo do sistema.
+- **Som:** o som da música (todos os atributos menos o gênero) é trocado pelo
+  de 200 músicas reais do treino do mesmo gênero — mudanças realistas, não
+  valores inventados. **Gênero vizinho:** os 5 gêneros cujo som médio é mais
+  próximo do som da música. **Qualquer gênero:** os 114.
+- Amplitude da previsão (máx − mín), mediana: som 18 pontos; gênero vizinho
+  26; qualquer gênero 53. Ganho máximo (mediana): som +8,3; gênero vizinho
+  +11,3; qualquer gênero +23,2. Em 56% das músicas, o melhor gênero vizinho
+  rende mais que a melhor troca de som.
+- Cada atributo sozinho, do percentil 10 ao 90 do gênero: de 0,9 (tempo) a
+  2,3 pontos (loudness, energy).
+- **Limite:** mede como **o modelo** reage, não um efeito causal no mundo real
+  (mudar o gênero de uma música não é algo que se faz na prática).
+
+### Gêmeos sonoros
+
+- Distância euclidiana nos 10 atributos contínuos de som padronizados, dentro
+  do mesmo gênero, excluindo versões da mesma música (grupo_id).
+- Diferença de popularidade (mediana): vizinho sonoro de qualquer artista 5;
+  vizinho de **outro** artista 6; faixa sorteada do mesmo gênero 7.
+- Prever a popularidade pela média dos 5 vizinhos sonoros de outros artistas
+  é pior que a média do gênero (R² intra = −0,14).
+- Em 10,6% dos pares mais parecidos (10% menores distâncias), a diferença de
+  popularidade é de 30 pontos ou mais.
+- Exemplos (só a versão mais popular de cada música, popularidade ≥ 10, nomes
+  diferentes): Rammstein "Radio" 70 × Area 11 "Tokyo House Party" 28;
+  Indila "Dernière danse" 76 × Zed Yun Pavarotti "Mon frère" 33;
+  Röyksopp "Eple" 55 × Groove Armada "Don't Give Up" 13.
+
+### Aba "Explorar músicas" (app.py)
+
+- Usa só as 16.095 músicas do teste (mesma `divisao_principal` do treino),
+  para que a comparação real × prevista seja honesta.
+- O "e se?" só registra como mudança o que o usuário alterou (valores fora da
+  faixa de um controle não viram mudança falsa).
+- A LLM explica a previsão e o erro (`anexar_musica_real`) e a mudança
+  (`comparar_resultados`) a partir de fatos calculados pelo programa, como em D7.
