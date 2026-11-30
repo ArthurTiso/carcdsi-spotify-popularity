@@ -1,0 +1,1668 @@
+{
+  "gemeos": {
+    "faixas_analisadas": 79894,
+    "k_vizinhos": 10,
+    "diferenca_popularidade_mediana": {
+      "vizinho_sonoro_qualquer_artista": 5.0,
+      "vizinho_sonoro_outro_artista": 6.0,
+      "faixa_sorteada_mesmo_genero": 7.0
+    },
+    "vizinho_mais_proximo_e_do_mesmo_artista": 0.14,
+    "R2_intra_genero_media_5_vizinhos_outro_artista": -0.1411,
+    "pares_muito_parecidos_10pct": 7991,
+    "pares_muito_parecidos_com_diferenca_ge_30": 0.106,
+    "exemplos": [
+      {
+        "genero": "hardstyle",
+        "musica_a": "Da Tweekaz;Blasterjaxx;Maikki — WASABI",
+        "popularidade_a": 59,
+        "musica_b": "Physika — Your Soul Is Mine",
+        "popularidade_b": 19,
+        "distancia_sonora": 0.301
+      },
+      {
+        "genero": "disney",
+        "musica_a": "Randy Newman — Love Story (You and Me)",
+        "popularidade_a": 20,
+        "musica_b": "Roger Bart;Disney — Go the Distance",
+        "popularidade_b": 65,
+        "distancia_sonora": 0.311
+      },
+      {
+        "genero": "metalcore",
+        "musica_a": "Memphis May Fire — Somebody",
+        "popularidade_a": 13,
+        "musica_b": "Motionless In White — Somebody Told Me",
+        "popularidade_b": 61,
+        "distancia_sonora": 0.313
+      },
+      {
+        "genero": "metalcore",
+        "musica_a": "We Came As Romans;Brand of Sacrifice — Darkbloom",
+        "popularidade_a": 58,
+        "musica_b": "Spiritbox — Hysteria",
+        "popularidade_b": 16,
+        "distancia_sonora": 0.313
+      },
+      {
+        "genero": "trip-hop",
+        "musica_a": "Röyksopp — Eple",
+        "popularidade_a": 55,
+        "musica_b": "Groove Armada — Don't Give Up",
+        "popularidade_b": 13,
+        "distancia_sonora": 0.338
+      },
+      {
+        "genero": "mandopop",
+        "musica_a": "Jay Chou — 晴天",
+        "popularidade_a": 64,
+        "musica_b": "Olivia Ong — It's Real",
+        "popularidade_b": 22,
+        "distancia_sonora": 0.366
+      },
+      {
+        "genero": "industrial",
+        "musica_a": "Area 11 — Tokyo House Party",
+        "popularidade_a": 28,
+        "musica_b": "Rammstein — Radio",
+        "popularidade_b": 70,
+        "distancia_sonora": 0.37
+      },
+      {
+        "genero": "french",
+        "musica_a": "Indila — Dernière danse",
+        "popularidade_a": 76,
+        "musica_b": "Zed Yun Pavarotti — Mon frère",
+        "popularidade_b": 33,
+        "distancia_sonora": 0.378
+      }
+    ]
+  },
+  "tempo_ultima_execucao_s": 116,
+  "contrafactual": {
+    "musicas": 2000,
+    "perfis_de_som_por_genero": 200,
+    "generos_vizinhos": 5,
+    "som_ganho_max": {
+      "mediana": 8.3,
+      "p90": 16.94,
+      "media": 9.43
+    },
+    "som_perda_max": {
+      "mediana": 7.92,
+      "p90": 19.03,
+      "media": 9.72
+    },
+    "som_amplitude": {
+      "mediana": 18.0,
+      "p90": 28.16,
+      "media": 19.15
+    },
+    "genero_vizinho_ganho_max": {
+      "mediana": 11.3,
+      "p90": 27.82,
+      "media": 11.71
+    },
+    "genero_vizinho_amplitude": {
+      "mediana": 25.97,
+      "p90": 38.65,
+      "media": 26.35
+    },
+    "genero_qualquer_ganho_max": {
+      "mediana": 23.21,
+      "p90": 39.21,
+      "media": 24.29
+    },
+    "genero_qualquer_amplitude": {
+      "mediana": 52.68,
+      "p90": 57.65,
+      "media": 52.47
+    },
+    "oscilacao_por_atributo_p10_p90": {
+      "loudness": 2.34,
+      "energy": 2.32,
+      "instrumentalness": 2.17,
+      "duracao_min": 2.08,
+      "valence": 1.72,
+      "danceability": 1.67,
+      "acousticness": 1.56,
+      "speechiness": 1.32,
+      "liveness": 1.31,
+      "tempo": 0.9
+    },
+    "musicas_que_ganham_mais_com_genero_vizinho_que_com_som": 0.562
+  },
+  "camadas": {
+    "camadas": {
+      "genero": {
+        "R2": {
+          "media": 0.4353,
+          "desvio": 0.0047
+        },
+        "MAE": {
+          "media": 9.8058,
+          "desvio": 0.0803
+        },
+        "R2_intra_genero": {
+          "media": 0.0,
+          "desvio": 0.0
+        },
+        "R2_artista_conhecido": 0.4421,
+        "R2_artista_novo": 0.3733
+      },
+      "genero_som": {
+        "R2": {
+          "media": 0.4714,
+          "desvio": 0.0054
+        },
+        "MAE": {
+          "media": 9.2588,
+          "desvio": 0.0729
+        },
+        "R2_intra_genero": {
+          "media": 0.0639,
+          "desvio": 0.0047
+        },
+        "R2_artista_conhecido": 0.4783,
+        "R2_artista_novo": 0.4087
+      },
+      "genero_artista": {
+        "R2": {
+          "media": 0.5752,
+          "desvio": 0.0089
+        },
+        "MAE": {
+          "media": 7.9578,
+          "desvio": 0.0929
+        },
+        "R2_intra_genero": {
+          "media": 0.2478,
+          "desvio": 0.0097
+        },
+        "R2_artista_conhecido": 0.5974,
+        "R2_artista_novo": 0.3733
+      },
+      "genero_som_artista": {
+        "R2": {
+          "media": 0.6018,
+          "desvio": 0.0104
+        },
+        "MAE": {
+          "media": 7.3818,
+          "desvio": 0.0884
+        },
+        "R2_intra_genero": {
+          "media": 0.2948,
+          "desvio": 0.0128
+        },
+        "R2_artista_conhecido": 0.6193,
+        "R2_artista_novo": 0.4426
+      }
+    },
+    "K_artista": 5,
+    "artista_conhecido_no_teste": 0.89,
+    "por_divisao": [
+      {
+        "semente": 42,
+        "artista_conhecido_no_teste": 0.8894,
+        "R2_genero": 0.4321,
+        "MAE_genero": 9.8185,
+        "R2_intra_genero_genero": 0.0,
+        "R2_genero_artista_conhecido": 0.4381,
+        "R2_genero_artista_novo": 0.3761,
+        "R2_genero_som": 0.4703,
+        "MAE_genero_som": 9.2349,
+        "R2_intra_genero_genero_som": 0.0674,
+        "R2_genero_som_artista_conhecido": 0.4757,
+        "R2_genero_som_artista_novo": 0.4207,
+        "R2_genero_artista": 0.5707,
+        "MAE_genero_artista": 7.9678,
+        "R2_intra_genero_genero_artista": 0.244,
+        "R2_genero_artista_artista_conhecido": 0.5917,
+        "R2_genero_artista_artista_novo": 0.3761,
+        "R2_genero_som_artista": 0.5959,
+        "MAE_genero_som_artista": 7.3856,
+        "R2_intra_genero_genero_som_artista": 0.2884,
+        "R2_genero_som_artista_artista_conhecido": 0.6116,
+        "R2_genero_som_artista_artista_novo": 0.4508
+      },
+      {
+        "semente": 1,
+        "artista_conhecido_no_teste": 0.89,
+        "R2_genero": 0.4303,
+        "MAE_genero": 9.881,
+        "R2_intra_genero_genero": 0.0,
+        "R2_genero_artista_conhecido": 0.4373,
+        "R2_genero_artista_novo": 0.3666,
+        "R2_genero_som": 0.4647,
+        "MAE_genero_som": 9.3378,
+        "R2_intra_genero_genero_som": 0.0605,
+        "R2_genero_som_artista_conhecido": 0.4716,
+        "R2_genero_som_artista_novo": 0.4023,
+        "R2_genero_artista": 0.5653,
+        "MAE_genero_artista": 8.0271,
+        "R2_intra_genero_genero_artista": 0.2369,
+        "R2_genero_artista_artista_conhecido": 0.5872,
+        "R2_genero_artista_artista_novo": 0.3666,
+        "R2_genero_som_artista": 0.5919,
+        "MAE_genero_som_artista": 7.4351,
+        "R2_intra_genero_genero_som_artista": 0.2836,
+        "R2_genero_som_artista_artista_conhecido": 0.6107,
+        "R2_genero_som_artista_artista_novo": 0.4211
+      },
+      {
+        "semente": 2,
+        "artista_conhecido_no_teste": 0.8895,
+        "R2_genero": 0.4393,
+        "MAE_genero": 9.7676,
+        "R2_intra_genero_genero": 0.0,
+        "R2_genero_artista_conhecido": 0.4464,
+        "R2_genero_artista_novo": 0.3728,
+        "R2_genero_som": 0.4793,
+        "MAE_genero_som": 9.1994,
+        "R2_intra_genero_genero_som": 0.0714,
+        "R2_genero_som_artista_conhecido": 0.4877,
+        "R2_genero_som_artista_novo": 0.4017,
+        "R2_genero_artista": 0.5839,
+        "MAE_genero_artista": 7.9061,
+        "R2_intra_genero_genero_artista": 0.2578,
+        "R2_genero_artista_artista_conhecido": 0.6065,
+        "R2_genero_artista_artista_novo": 0.3728,
+        "R2_genero_som_artista": 0.613,
+        "MAE_genero_som_artista": 7.2964,
+        "R2_intra_genero_genero_som_artista": 0.3099,
+        "R2_genero_som_artista_artista_conhecido": 0.632,
+        "R2_genero_som_artista_artista_novo": 0.4358
+      },
+      {
+        "semente": 3,
+        "artista_conhecido_no_teste": 0.889,
+        "R2_genero": 0.4326,
+        "MAE_genero": 9.8898,
+        "R2_intra_genero_genero": 0.0,
+        "R2_genero_artista_conhecido": 0.4383,
+        "R2_genero_artista_novo": 0.3836,
+        "R2_genero_som": 0.467,
+        "MAE_genero_som": 9.351,
+        "R2_intra_genero_genero_som": 0.0608,
+        "R2_genero_som_artista_conhecido": 0.4724,
+        "R2_genero_som_artista_novo": 0.4219,
+        "R2_genero_artista": 0.5684,
+        "MAE_genero_artista": 8.0766,
+        "R2_intra_genero_genero_artista": 0.2394,
+        "R2_genero_artista_artista_conhecido": 0.5902,
+        "R2_genero_artista_artista_novo": 0.3836,
+        "R2_genero_som_artista": 0.5924,
+        "MAE_genero_som_artista": 7.5155,
+        "R2_intra_genero_genero_som_artista": 0.2817,
+        "R2_genero_som_artista_artista_conhecido": 0.608,
+        "R2_genero_som_artista_artista_novo": 0.4596
+      },
+      {
+        "semente": 4,
+        "artista_conhecido_no_teste": 0.8906,
+        "R2_genero": 0.4425,
+        "MAE_genero": 9.6719,
+        "R2_intra_genero_genero": 0.0,
+        "R2_genero_artista_conhecido": 0.4506,
+        "R2_genero_artista_novo": 0.3673,
+        "R2_genero_som": 0.4756,
+        "MAE_genero_som": 9.1707,
+        "R2_intra_genero_genero_som": 0.0594,
+        "R2_genero_som_artista_conhecido": 0.4841,
+        "R2_genero_som_artista_novo": 0.3968,
+        "R2_genero_artista": 0.5878,
+        "MAE_genero_artista": 7.8113,
+        "R2_intra_genero_genero_artista": 0.2606,
+        "R2_genero_artista_artista_conhecido": 0.6115,
+        "R2_genero_artista_artista_novo": 0.3673,
+        "R2_genero_som_artista": 0.6157,
+        "MAE_genero_som_artista": 7.2765,
+        "R2_intra_genero_genero_som_artista": 0.3106,
+        "R2_genero_som_artista_artista_conhecido": 0.6339,
+        "R2_genero_som_artista_artista_novo": 0.4456
+      }
+    ]
+  },
+  "generos": {
+    "limite_desvio_plano": 6.0,
+    "regra": "plano: desvio < 6 pontos; de artista: R² intra do artista ≥ R² intra do som + 0,10; de som: R² intra do som ≥ do artista; misto: o resto",
+    "contagem_por_tipo": {
+      "de artista": 79,
+      "misto": 15,
+      "plano": 12,
+      "de som": 8
+    },
+    "R2_intra_mediana": {
+      "som": 0.024,
+      "artista": 0.209
+    },
+    "generos_som_pior_que_media": 46,
+    "generos_artista_pior_que_media": 5,
+    "correlacao_desvio_x_faixas_por_artista": -0.568,
+    "brasileiros": {
+      "brazil": {
+        "faixas": 565,
+        "media": 46.271,
+        "desvio": 4.054,
+        "artistas": 249,
+        "faixas_por_artista": 2.269,
+        "fatia_maior_artista": 0.027,
+        "R2_intra_som": -0.449,
+        "R2_intra_artista": -0.407,
+        "tipo": "plano"
+      },
+      "forro": {
+        "faixas": 937,
+        "media": 41.597,
+        "desvio": 4.0,
+        "artistas": 169,
+        "faixas_por_artista": 5.544,
+        "fatia_maior_artista": 0.073,
+        "R2_intra_som": -0.232,
+        "R2_intra_artista": 0.055,
+        "tipo": "plano"
+      },
+      "mpb": {
+        "faixas": 679,
+        "media": 42.113,
+        "desvio": 3.563,
+        "artistas": 199,
+        "faixas_por_artista": 3.412,
+        "fatia_maior_artista": 0.043,
+        "R2_intra_som": -0.185,
+        "R2_intra_artista": 0.0,
+        "tipo": "plano"
+      },
+      "pagode": {
+        "faixas": 789,
+        "media": 45.532,
+        "desvio": 4.794,
+        "artistas": 136,
+        "faixas_por_artista": 5.801,
+        "fatia_maior_artista": 0.084,
+        "R2_intra_som": 0.001,
+        "R2_intra_artista": -0.031,
+        "tipo": "plano"
+      },
+      "samba": {
+        "faixas": 797,
+        "media": 38.821,
+        "desvio": 4.564,
+        "artistas": 159,
+        "faixas_por_artista": 5.013,
+        "fatia_maior_artista": 0.077,
+        "R2_intra_som": -0.046,
+        "R2_intra_artista": 0.139,
+        "tipo": "plano"
+      },
+      "sertanejo": {
+        "faixas": 910,
+        "media": 47.856,
+        "desvio": 3.589,
+        "artistas": 160,
+        "faixas_por_artista": 5.688,
+        "fatia_maior_artista": 0.079,
+        "R2_intra_som": -0.164,
+        "R2_intra_artista": 0.19,
+        "tipo": "plano"
+      }
+    },
+    "por_genero": {
+      "acoustic": {
+        "faixas": 881,
+        "media": 44.583,
+        "desvio": 13.3,
+        "artistas": 255,
+        "faixas_por_artista": 3.455,
+        "fatia_maior_artista": 0.051,
+        "R2_intra_som": 0.127,
+        "R2_intra_artista": 0.378,
+        "tipo": "de artista"
+      },
+      "afrobeat": {
+        "faixas": 953,
+        "media": 24.476,
+        "desvio": 10.127,
+        "artistas": 178,
+        "faixas_por_artista": 5.354,
+        "fatia_maior_artista": 0.071,
+        "R2_intra_som": -0.04,
+        "R2_intra_artista": 0.123,
+        "tipo": "de artista"
+      },
+      "alt-rock": {
+        "faixas": 328,
+        "media": 53.485,
+        "desvio": 19.094,
+        "artistas": 161,
+        "faixas_por_artista": 2.037,
+        "fatia_maior_artista": 0.049,
+        "R2_intra_som": -0.001,
+        "R2_intra_artista": 0.114,
+        "tipo": "de artista"
+      },
+      "alternative": {
+        "faixas": 246,
+        "media": 45.159,
+        "desvio": 30.891,
+        "artistas": 112,
+        "faixas_por_artista": 2.196,
+        "fatia_maior_artista": 0.069,
+        "R2_intra_som": -0.0,
+        "R2_intra_artista": 0.146,
+        "tipo": "de artista"
+      },
+      "ambient": {
+        "faixas": 800,
+        "media": 47.529,
+        "desvio": 12.621,
+        "artistas": 172,
+        "faixas_por_artista": 4.651,
+        "fatia_maior_artista": 0.08,
+        "R2_intra_som": 0.07,
+        "R2_intra_artista": 0.306,
+        "tipo": "de artista"
+      },
+      "anime": {
+        "faixas": 799,
+        "media": 48.439,
+        "desvio": 10.296,
+        "artistas": 223,
+        "faixas_por_artista": 3.583,
+        "fatia_maior_artista": 0.07,
+        "R2_intra_som": 0.132,
+        "R2_intra_artista": 0.338,
+        "tipo": "de artista"
+      },
+      "black-metal": {
+        "faixas": 932,
+        "media": 21.98,
+        "desvio": 8.823,
+        "artistas": 258,
+        "faixas_por_artista": 3.612,
+        "fatia_maior_artista": 0.028,
+        "R2_intra_som": 0.005,
+        "R2_intra_artista": 0.275,
+        "tipo": "de artista"
+      },
+      "bluegrass": {
+        "faixas": 980,
+        "media": 25.893,
+        "desvio": 7.54,
+        "artistas": 205,
+        "faixas_por_artista": 4.78,
+        "fatia_maior_artista": 0.054,
+        "R2_intra_som": 0.046,
+        "R2_intra_artista": 0.186,
+        "tipo": "de artista"
+      },
+      "blues": {
+        "faixas": 468,
+        "media": 46.259,
+        "desvio": 16.307,
+        "artistas": 197,
+        "faixas_por_artista": 2.376,
+        "fatia_maior_artista": 0.06,
+        "R2_intra_som": 0.073,
+        "R2_intra_artista": 0.192,
+        "tipo": "de artista"
+      },
+      "brazil": {
+        "faixas": 565,
+        "media": 46.271,
+        "desvio": 4.054,
+        "artistas": 249,
+        "faixas_por_artista": 2.269,
+        "fatia_maior_artista": 0.027,
+        "R2_intra_som": -0.449,
+        "R2_intra_artista": -0.407,
+        "tipo": "plano"
+      },
+      "breakbeat": {
+        "faixas": 957,
+        "media": 19.604,
+        "desvio": 12.286,
+        "artistas": 94,
+        "faixas_por_artista": 10.181,
+        "fatia_maior_artista": 0.084,
+        "R2_intra_som": 0.056,
+        "R2_intra_artista": 0.213,
+        "tipo": "de artista"
+      },
+      "british": {
+        "faixas": 692,
+        "media": 48.829,
+        "desvio": 16.837,
+        "artistas": 177,
+        "faixas_por_artista": 3.91,
+        "fatia_maior_artista": 0.09,
+        "R2_intra_som": 0.174,
+        "R2_intra_artista": 0.407,
+        "tipo": "de artista"
+      },
+      "cantopop": {
+        "faixas": 923,
+        "media": 34.635,
+        "desvio": 12.89,
+        "artistas": 189,
+        "faixas_por_artista": 4.884,
+        "fatia_maior_artista": 0.185,
+        "R2_intra_som": 0.052,
+        "R2_intra_artista": 0.322,
+        "tipo": "de artista"
+      },
+      "chicago-house": {
+        "faixas": 971,
+        "media": 12.185,
+        "desvio": 9.043,
+        "artistas": 58,
+        "faixas_por_artista": 16.741,
+        "fatia_maior_artista": 0.059,
+        "R2_intra_som": -0.019,
+        "R2_intra_artista": 0.051,
+        "tipo": "misto"
+      },
+      "children": {
+        "faixas": 873,
+        "media": 39.304,
+        "desvio": 12.375,
+        "artistas": 127,
+        "faixas_por_artista": 6.874,
+        "fatia_maior_artista": 0.14,
+        "R2_intra_som": 0.123,
+        "R2_intra_artista": 0.443,
+        "tipo": "de artista"
+      },
+      "chill": {
+        "faixas": 768,
+        "media": 56.204,
+        "desvio": 9.792,
+        "artistas": 286,
+        "faixas_por_artista": 2.685,
+        "fatia_maior_artista": 0.047,
+        "R2_intra_som": -0.016,
+        "R2_intra_artista": 0.145,
+        "tipo": "de artista"
+      },
+      "classical": {
+        "faixas": 510,
+        "media": 21.09,
+        "desvio": 17.378,
+        "artistas": 95,
+        "faixas_por_artista": 5.368,
+        "fatia_maior_artista": 0.573,
+        "R2_intra_som": 0.357,
+        "R2_intra_artista": 0.315,
+        "tipo": "de som"
+      },
+      "club": {
+        "faixas": 984,
+        "media": 33.248,
+        "desvio": 13.44,
+        "artistas": 223,
+        "faixas_por_artista": 4.413,
+        "fatia_maior_artista": 0.173,
+        "R2_intra_som": 0.139,
+        "R2_intra_artista": 0.288,
+        "tipo": "de artista"
+      },
+      "comedy": {
+        "faixas": 993,
+        "media": 24.609,
+        "desvio": 7.301,
+        "artistas": 203,
+        "faixas_por_artista": 4.892,
+        "fatia_maior_artista": 0.057,
+        "R2_intra_som": 0.298,
+        "R2_intra_artista": 0.621,
+        "tipo": "de artista"
+      },
+      "country": {
+        "faixas": 373,
+        "media": 40.054,
+        "desvio": 27.896,
+        "artistas": 140,
+        "faixas_por_artista": 2.664,
+        "fatia_maior_artista": 0.062,
+        "R2_intra_som": -0.008,
+        "R2_intra_artista": 0.167,
+        "tipo": "de artista"
+      },
+      "dance": {
+        "faixas": 339,
+        "media": 45.82,
+        "desvio": 36.711,
+        "artistas": 93,
+        "faixas_por_artista": 3.645,
+        "fatia_maior_artista": 0.118,
+        "R2_intra_som": -0.014,
+        "R2_intra_artista": 0.166,
+        "tipo": "de artista"
+      },
+      "dancehall": {
+        "faixas": 725,
+        "media": 40.599,
+        "desvio": 17.224,
+        "artistas": 220,
+        "faixas_por_artista": 3.295,
+        "fatia_maior_artista": 0.079,
+        "R2_intra_som": 0.104,
+        "R2_intra_artista": 0.273,
+        "tipo": "de artista"
+      },
+      "death-metal": {
+        "faixas": 800,
+        "media": 31.908,
+        "desvio": 12.851,
+        "artistas": 211,
+        "faixas_por_artista": 3.791,
+        "fatia_maior_artista": 0.032,
+        "R2_intra_som": 0.057,
+        "R2_intra_artista": 0.421,
+        "tipo": "de artista"
+      },
+      "deep-house": {
+        "faixas": 676,
+        "media": 48.442,
+        "desvio": 12.786,
+        "artistas": 241,
+        "faixas_por_artista": 2.805,
+        "fatia_maior_artista": 0.033,
+        "R2_intra_som": 0.103,
+        "R2_intra_artista": 0.081,
+        "tipo": "de som"
+      },
+      "detroit-techno": {
+        "faixas": 972,
+        "media": 11.145,
+        "desvio": 8.953,
+        "artistas": 62,
+        "faixas_por_artista": 15.677,
+        "fatia_maior_artista": 0.086,
+        "R2_intra_som": 0.014,
+        "R2_intra_artista": 0.14,
+        "tipo": "de artista"
+      },
+      "disco": {
+        "faixas": 656,
+        "media": 43.398,
+        "desvio": 18.312,
+        "artistas": 330,
+        "faixas_por_artista": 1.988,
+        "fatia_maior_artista": 0.041,
+        "R2_intra_som": 0.085,
+        "R2_intra_artista": 0.142,
+        "tipo": "misto"
+      },
+      "disney": {
+        "faixas": 936,
+        "media": 27.182,
+        "desvio": 11.541,
+        "artistas": 253,
+        "faixas_por_artista": 3.7,
+        "fatia_maior_artista": 0.113,
+        "R2_intra_som": 0.052,
+        "R2_intra_artista": 0.246,
+        "tipo": "de artista"
+      },
+      "drum-and-bass": {
+        "faixas": 954,
+        "media": 26.656,
+        "desvio": 14.451,
+        "artistas": 173,
+        "faixas_por_artista": 5.514,
+        "fatia_maior_artista": 0.04,
+        "R2_intra_som": 0.252,
+        "R2_intra_artista": 0.198,
+        "tipo": "de som"
+      },
+      "dub": {
+        "faixas": 558,
+        "media": 40.339,
+        "desvio": 11.386,
+        "artistas": 197,
+        "faixas_por_artista": 2.832,
+        "fatia_maior_artista": 0.082,
+        "R2_intra_som": 0.291,
+        "R2_intra_artista": 0.319,
+        "tipo": "misto"
+      },
+      "dubstep": {
+        "faixas": 606,
+        "media": 43.013,
+        "desvio": 8.466,
+        "artistas": 189,
+        "faixas_por_artista": 3.206,
+        "fatia_maior_artista": 0.089,
+        "R2_intra_som": -0.016,
+        "R2_intra_artista": 0.19,
+        "tipo": "de artista"
+      },
+      "edm": {
+        "faixas": 305,
+        "media": 55.698,
+        "desvio": 22.679,
+        "artistas": 123,
+        "faixas_por_artista": 2.48,
+        "fatia_maior_artista": 0.079,
+        "R2_intra_som": -0.058,
+        "R2_intra_artista": -0.093,
+        "tipo": "de som"
+      },
+      "electro": {
+        "faixas": 313,
+        "media": 59.709,
+        "desvio": 23.828,
+        "artistas": 90,
+        "faixas_por_artista": 3.478,
+        "fatia_maior_artista": 0.099,
+        "R2_intra_som": -0.008,
+        "R2_intra_artista": 0.092,
+        "tipo": "misto"
+      },
+      "electronic": {
+        "faixas": 789,
+        "media": 45.904,
+        "desvio": 12.049,
+        "artistas": 258,
+        "faixas_por_artista": 3.058,
+        "fatia_maior_artista": 0.054,
+        "R2_intra_som": 0.02,
+        "R2_intra_artista": 0.312,
+        "tipo": "de artista"
+      },
+      "emo": {
+        "faixas": 735,
+        "media": 50.822,
+        "desvio": 14.032,
+        "artistas": 193,
+        "faixas_por_artista": 3.808,
+        "fatia_maior_artista": 0.128,
+        "R2_intra_som": 0.124,
+        "R2_intra_artista": 0.37,
+        "tipo": "de artista"
+      },
+      "folk": {
+        "faixas": 551,
+        "media": 46.53,
+        "desvio": 14.645,
+        "artistas": 179,
+        "faixas_por_artista": 3.078,
+        "fatia_maior_artista": 0.102,
+        "R2_intra_som": 0.137,
+        "R2_intra_artista": 0.325,
+        "tipo": "de artista"
+      },
+      "forro": {
+        "faixas": 937,
+        "media": 41.597,
+        "desvio": 4.0,
+        "artistas": 169,
+        "faixas_por_artista": 5.544,
+        "fatia_maior_artista": 0.073,
+        "R2_intra_som": -0.232,
+        "R2_intra_artista": 0.055,
+        "tipo": "plano"
+      },
+      "french": {
+        "faixas": 848,
+        "media": 43.908,
+        "desvio": 14.884,
+        "artistas": 367,
+        "faixas_por_artista": 2.311,
+        "fatia_maior_artista": 0.024,
+        "R2_intra_som": 0.252,
+        "R2_intra_artista": 0.295,
+        "tipo": "misto"
+      },
+      "funk": {
+        "faixas": 575,
+        "media": 45.717,
+        "desvio": 16.241,
+        "artistas": 219,
+        "faixas_por_artista": 2.626,
+        "fatia_maior_artista": 0.047,
+        "R2_intra_som": -0.017,
+        "R2_intra_artista": 0.163,
+        "tipo": "de artista"
+      },
+      "garage": {
+        "faixas": 862,
+        "media": 41.544,
+        "desvio": 15.506,
+        "artistas": 286,
+        "faixas_por_artista": 3.014,
+        "fatia_maior_artista": 0.107,
+        "R2_intra_som": 0.152,
+        "R2_intra_artista": 0.459,
+        "tipo": "de artista"
+      },
+      "german": {
+        "faixas": 553,
+        "media": 39.951,
+        "desvio": 16.698,
+        "artistas": 204,
+        "faixas_por_artista": 2.711,
+        "fatia_maior_artista": 0.257,
+        "R2_intra_som": 0.079,
+        "R2_intra_artista": 0.252,
+        "tipo": "de artista"
+      },
+      "gospel": {
+        "faixas": 814,
+        "media": 41.129,
+        "desvio": 3.423,
+        "artistas": 220,
+        "faixas_por_artista": 3.7,
+        "fatia_maior_artista": 0.037,
+        "R2_intra_som": -0.315,
+        "R2_intra_artista": -0.04,
+        "tipo": "plano"
+      },
+      "goth": {
+        "faixas": 871,
+        "media": 28.882,
+        "desvio": 10.661,
+        "artistas": 199,
+        "faixas_por_artista": 4.377,
+        "fatia_maior_artista": 0.135,
+        "R2_intra_som": -0.003,
+        "R2_intra_artista": 0.267,
+        "tipo": "de artista"
+      },
+      "grindcore": {
+        "faixas": 986,
+        "media": 14.587,
+        "desvio": 4.236,
+        "artistas": 128,
+        "faixas_por_artista": 7.703,
+        "fatia_maior_artista": 0.087,
+        "R2_intra_som": -0.253,
+        "R2_intra_artista": 0.107,
+        "tipo": "plano"
+      },
+      "groove": {
+        "faixas": 700,
+        "media": 39.697,
+        "desvio": 14.854,
+        "artistas": 188,
+        "faixas_por_artista": 3.723,
+        "fatia_maior_artista": 0.067,
+        "R2_intra_som": 0.264,
+        "R2_intra_artista": 0.398,
+        "tipo": "de artista"
+      },
+      "grunge": {
+        "faixas": 844,
+        "media": 50.823,
+        "desvio": 14.708,
+        "artistas": 119,
+        "faixas_por_artista": 7.092,
+        "fatia_maior_artista": 0.132,
+        "R2_intra_som": 0.044,
+        "R2_intra_artista": 0.183,
+        "tipo": "de artista"
+      },
+      "guitar": {
+        "faixas": 915,
+        "media": 29.839,
+        "desvio": 9.907,
+        "artistas": 259,
+        "faixas_por_artista": 3.533,
+        "fatia_maior_artista": 0.049,
+        "R2_intra_som": 0.107,
+        "R2_intra_artista": 0.235,
+        "tipo": "de artista"
+      },
+      "happy": {
+        "faixas": 855,
+        "media": 21.768,
+        "desvio": 8.796,
+        "artistas": 137,
+        "faixas_por_artista": 6.241,
+        "fatia_maior_artista": 0.147,
+        "R2_intra_som": 0.032,
+        "R2_intra_artista": 0.076,
+        "tipo": "misto"
+      },
+      "hard-rock": {
+        "faixas": 544,
+        "media": 51.103,
+        "desvio": 18.163,
+        "artistas": 130,
+        "faixas_por_artista": 4.185,
+        "fatia_maior_artista": 0.156,
+        "R2_intra_som": 0.101,
+        "R2_intra_artista": 0.343,
+        "tipo": "de artista"
+      },
+      "hardcore": {
+        "faixas": 737,
+        "media": 40.704,
+        "desvio": 15.181,
+        "artistas": 317,
+        "faixas_por_artista": 2.325,
+        "fatia_maior_artista": 0.042,
+        "R2_intra_som": 0.355,
+        "R2_intra_artista": 0.353,
+        "tipo": "de som"
+      },
+      "hardstyle": {
+        "faixas": 894,
+        "media": 28.902,
+        "desvio": 12.731,
+        "artistas": 254,
+        "faixas_por_artista": 3.52,
+        "fatia_maior_artista": 0.03,
+        "R2_intra_som": 0.065,
+        "R2_intra_artista": 0.177,
+        "tipo": "de artista"
+      },
+      "heavy-metal": {
+        "faixas": 978,
+        "media": 26.015,
+        "desvio": 8.106,
+        "artistas": 73,
+        "faixas_por_artista": 13.397,
+        "fatia_maior_artista": 0.096,
+        "R2_intra_som": -0.036,
+        "R2_intra_artista": 0.368,
+        "tipo": "de artista"
+      },
+      "hip-hop": {
+        "faixas": 546,
+        "media": 56.458,
+        "desvio": 22.454,
+        "artistas": 130,
+        "faixas_por_artista": 4.2,
+        "fatia_maior_artista": 0.148,
+        "R2_intra_som": -0.045,
+        "R2_intra_artista": 0.327,
+        "tipo": "de artista"
+      },
+      "honky-tonk": {
+        "faixas": 980,
+        "media": 16.405,
+        "desvio": 9.204,
+        "artistas": 44,
+        "faixas_por_artista": 22.273,
+        "fatia_maior_artista": 0.339,
+        "R2_intra_som": -0.001,
+        "R2_intra_artista": -0.012,
+        "tipo": "de som"
+      },
+      "house": {
+        "faixas": 284,
+        "media": 56.634,
+        "desvio": 24.743,
+        "artistas": 116,
+        "faixas_por_artista": 2.448,
+        "fatia_maior_artista": 0.077,
+        "R2_intra_som": -0.021,
+        "R2_intra_artista": 0.064,
+        "tipo": "misto"
+      },
+      "idm": {
+        "faixas": 978,
+        "media": 15.772,
+        "desvio": 9.801,
+        "artistas": 143,
+        "faixas_por_artista": 6.839,
+        "fatia_maior_artista": 0.045,
+        "R2_intra_som": -0.005,
+        "R2_intra_artista": 0.201,
+        "tipo": "de artista"
+      },
+      "indian": {
+        "faixas": 653,
+        "media": 49.977,
+        "desvio": 10.626,
+        "artistas": 147,
+        "faixas_por_artista": 4.442,
+        "fatia_maior_artista": 0.462,
+        "R2_intra_som": 0.003,
+        "R2_intra_artista": 0.093,
+        "tipo": "misto"
+      },
+      "indie": {
+        "faixas": 322,
+        "media": 53.165,
+        "desvio": 21.417,
+        "artistas": 171,
+        "faixas_por_artista": 1.883,
+        "fatia_maior_artista": 0.034,
+        "R2_intra_som": -0.016,
+        "R2_intra_artista": 0.142,
+        "tipo": "de artista"
+      },
+      "indie-pop": {
+        "faixas": 404,
+        "media": 54.426,
+        "desvio": 19.469,
+        "artistas": 178,
+        "faixas_por_artista": 2.27,
+        "fatia_maior_artista": 0.047,
+        "R2_intra_som": 0.039,
+        "R2_intra_artista": 0.268,
+        "tipo": "de artista"
+      },
+      "industrial": {
+        "faixas": 852,
+        "media": 33.212,
+        "desvio": 15.524,
+        "artistas": 175,
+        "faixas_por_artista": 4.869,
+        "fatia_maior_artista": 0.083,
+        "R2_intra_som": 0.083,
+        "R2_intra_artista": 0.501,
+        "tipo": "de artista"
+      },
+      "iranian": {
+        "faixas": 340,
+        "media": 6.465,
+        "desvio": 4.87,
+        "artistas": 48,
+        "faixas_por_artista": 7.083,
+        "fatia_maior_artista": 0.335,
+        "R2_intra_som": -0.032,
+        "R2_intra_artista": 0.216,
+        "tipo": "plano"
+      },
+      "j-dance": {
+        "faixas": 851,
+        "media": 26.078,
+        "desvio": 10.753,
+        "artistas": 136,
+        "faixas_por_artista": 6.257,
+        "fatia_maior_artista": 0.14,
+        "R2_intra_som": 0.081,
+        "R2_intra_artista": 0.293,
+        "tipo": "de artista"
+      },
+      "j-idol": {
+        "faixas": 954,
+        "media": 24.382,
+        "desvio": 7.97,
+        "artistas": 85,
+        "faixas_por_artista": 11.224,
+        "fatia_maior_artista": 0.09,
+        "R2_intra_som": -0.002,
+        "R2_intra_artista": 0.33,
+        "tipo": "de artista"
+      },
+      "j-pop": {
+        "faixas": 566,
+        "media": 47.564,
+        "desvio": 15.419,
+        "artistas": 230,
+        "faixas_por_artista": 2.461,
+        "fatia_maior_artista": 0.069,
+        "R2_intra_som": 0.077,
+        "R2_intra_artista": 0.263,
+        "tipo": "de artista"
+      },
+      "j-rock": {
+        "faixas": 597,
+        "media": 39.683,
+        "desvio": 10.53,
+        "artistas": 190,
+        "faixas_por_artista": 3.142,
+        "fatia_maior_artista": 0.05,
+        "R2_intra_som": -0.015,
+        "R2_intra_artista": 0.244,
+        "tipo": "de artista"
+      },
+      "jazz": {
+        "faixas": 179,
+        "media": 43.547,
+        "desvio": 22.388,
+        "artistas": 96,
+        "faixas_por_artista": 1.865,
+        "fatia_maior_artista": 0.061,
+        "R2_intra_som": -0.009,
+        "R2_intra_artista": 0.123,
+        "tipo": "de artista"
+      },
+      "k-pop": {
+        "faixas": 860,
+        "media": 59.366,
+        "desvio": 11.885,
+        "artistas": 124,
+        "faixas_por_artista": 6.935,
+        "fatia_maior_artista": 0.174,
+        "R2_intra_som": 0.468,
+        "R2_intra_artista": 0.536,
+        "tipo": "misto"
+      },
+      "kids": {
+        "faixas": 951,
+        "media": 15.068,
+        "desvio": 8.557,
+        "artistas": 98,
+        "faixas_por_artista": 9.704,
+        "fatia_maior_artista": 0.076,
+        "R2_intra_som": -0.016,
+        "R2_intra_artista": 0.178,
+        "tipo": "de artista"
+      },
+      "latin": {
+        "faixas": 175,
+        "media": 20.977,
+        "desvio": 30.146,
+        "artistas": 61,
+        "faixas_por_artista": 2.869,
+        "fatia_maior_artista": 0.086,
+        "R2_intra_som": -0.096,
+        "R2_intra_artista": 0.438,
+        "tipo": "de artista"
+      },
+      "latino": {
+        "faixas": 317,
+        "media": 47.404,
+        "desvio": 27.365,
+        "artistas": 102,
+        "faixas_por_artista": 3.108,
+        "fatia_maior_artista": 0.076,
+        "R2_intra_som": 0.055,
+        "R2_intra_artista": 0.209,
+        "tipo": "de artista"
+      },
+      "malay": {
+        "faixas": 983,
+        "media": 30.213,
+        "desvio": 10.268,
+        "artistas": 160,
+        "faixas_por_artista": 6.144,
+        "fatia_maior_artista": 0.122,
+        "R2_intra_som": -0.011,
+        "R2_intra_artista": 0.091,
+        "tipo": "de artista"
+      },
+      "mandopop": {
+        "faixas": 928,
+        "media": 45.557,
+        "desvio": 12.105,
+        "artistas": 240,
+        "faixas_por_artista": 3.867,
+        "fatia_maior_artista": 0.107,
+        "R2_intra_som": 0.116,
+        "R2_intra_artista": 0.31,
+        "tipo": "de artista"
+      },
+      "metal": {
+        "faixas": 406,
+        "media": 56.34,
+        "desvio": 20.276,
+        "artistas": 143,
+        "faixas_por_artista": 2.839,
+        "fatia_maior_artista": 0.079,
+        "R2_intra_som": -0.031,
+        "R2_intra_artista": 0.077,
+        "tipo": "de artista"
+      },
+      "metalcore": {
+        "faixas": 822,
+        "media": 45.157,
+        "desvio": 15.48,
+        "artistas": 170,
+        "faixas_por_artista": 4.835,
+        "fatia_maior_artista": 0.058,
+        "R2_intra_som": 0.101,
+        "R2_intra_artista": 0.401,
+        "tipo": "de artista"
+      },
+      "minimal-techno": {
+        "faixas": 774,
+        "media": 33.934,
+        "desvio": 13.328,
+        "artistas": 208,
+        "faixas_por_artista": 3.721,
+        "fatia_maior_artista": 0.052,
+        "R2_intra_som": 0.038,
+        "R2_intra_artista": 0.224,
+        "tipo": "de artista"
+      },
+      "mpb": {
+        "faixas": 679,
+        "media": 42.113,
+        "desvio": 3.563,
+        "artistas": 199,
+        "faixas_por_artista": 3.412,
+        "fatia_maior_artista": 0.043,
+        "R2_intra_som": -0.185,
+        "R2_intra_artista": 0.0,
+        "tipo": "plano"
+      },
+      "new-age": {
+        "faixas": 914,
+        "media": 29.632,
+        "desvio": 11.518,
+        "artistas": 139,
+        "faixas_por_artista": 6.576,
+        "fatia_maior_artista": 0.096,
+        "R2_intra_som": 0.075,
+        "R2_intra_artista": 0.487,
+        "tipo": "de artista"
+      },
+      "opera": {
+        "faixas": 829,
+        "media": 27.378,
+        "desvio": 11.464,
+        "artistas": 144,
+        "faixas_por_artista": 5.757,
+        "fatia_maior_artista": 0.098,
+        "R2_intra_som": 0.028,
+        "R2_intra_artista": 0.096,
+        "tipo": "misto"
+      },
+      "pagode": {
+        "faixas": 789,
+        "media": 45.532,
+        "desvio": 4.794,
+        "artistas": 136,
+        "faixas_por_artista": 5.801,
+        "fatia_maior_artista": 0.084,
+        "R2_intra_som": 0.001,
+        "R2_intra_artista": -0.031,
+        "tipo": "plano"
+      },
+      "party": {
+        "faixas": 679,
+        "media": 28.135,
+        "desvio": 7.355,
+        "artistas": 136,
+        "faixas_por_artista": 4.993,
+        "fatia_maior_artista": 0.053,
+        "R2_intra_som": -0.016,
+        "R2_intra_artista": 0.003,
+        "tipo": "misto"
+      },
+      "piano": {
+        "faixas": 788,
+        "media": 50.099,
+        "desvio": 13.83,
+        "artistas": 292,
+        "faixas_por_artista": 2.699,
+        "fatia_maior_artista": 0.109,
+        "R2_intra_som": 0.08,
+        "R2_intra_artista": 0.191,
+        "tipo": "de artista"
+      },
+      "pop": {
+        "faixas": 513,
+        "media": 58.177,
+        "desvio": 28.671,
+        "artistas": 220,
+        "faixas_por_artista": 2.332,
+        "fatia_maior_artista": 0.055,
+        "R2_intra_som": -0.059,
+        "R2_intra_artista": 0.364,
+        "tipo": "de artista"
+      },
+      "pop-film": {
+        "faixas": 821,
+        "media": 58.426,
+        "desvio": 10.031,
+        "artistas": 135,
+        "faixas_por_artista": 6.081,
+        "fatia_maior_artista": 0.08,
+        "R2_intra_som": 0.075,
+        "R2_intra_artista": 0.209,
+        "tipo": "de artista"
+      },
+      "power-pop": {
+        "faixas": 893,
+        "media": 28.241,
+        "desvio": 12.928,
+        "artistas": 172,
+        "faixas_por_artista": 5.192,
+        "fatia_maior_artista": 0.039,
+        "R2_intra_som": 0.059,
+        "R2_intra_artista": 0.274,
+        "tipo": "de artista"
+      },
+      "progressive-house": {
+        "faixas": 704,
+        "media": 50.953,
+        "desvio": 12.33,
+        "artistas": 132,
+        "faixas_por_artista": 5.333,
+        "fatia_maior_artista": 0.097,
+        "R2_intra_som": 0.011,
+        "R2_intra_artista": 0.163,
+        "tipo": "de artista"
+      },
+      "psych-rock": {
+        "faixas": 682,
+        "media": 47.122,
+        "desvio": 15.667,
+        "artistas": 156,
+        "faixas_por_artista": 4.372,
+        "fatia_maior_artista": 0.126,
+        "R2_intra_som": 0.05,
+        "R2_intra_artista": 0.355,
+        "tipo": "de artista"
+      },
+      "punk": {
+        "faixas": 459,
+        "media": 44.804,
+        "desvio": 16.11,
+        "artistas": 204,
+        "faixas_por_artista": 2.25,
+        "fatia_maior_artista": 0.048,
+        "R2_intra_som": -0.017,
+        "R2_intra_artista": 0.14,
+        "tipo": "de artista"
+      },
+      "punk-rock": {
+        "faixas": 531,
+        "media": 42.409,
+        "desvio": 12.575,
+        "artistas": 203,
+        "faixas_por_artista": 2.616,
+        "fatia_maior_artista": 0.051,
+        "R2_intra_som": 0.003,
+        "R2_intra_artista": 0.269,
+        "tipo": "de artista"
+      },
+      "r-n-b": {
+        "faixas": 543,
+        "media": 45.158,
+        "desvio": 10.298,
+        "artistas": 133,
+        "faixas_por_artista": 4.083,
+        "fatia_maior_artista": 0.063,
+        "R2_intra_som": 0.141,
+        "R2_intra_artista": 0.202,
+        "tipo": "misto"
+      },
+      "reggae": {
+        "faixas": 257,
+        "media": 40.969,
+        "desvio": 29.388,
+        "artistas": 103,
+        "faixas_por_artista": 2.495,
+        "fatia_maior_artista": 0.07,
+        "R2_intra_som": -0.011,
+        "R2_intra_artista": 0.352,
+        "tipo": "de artista"
+      },
+      "reggaeton": {
+        "faixas": 256,
+        "media": 41.285,
+        "desvio": 30.084,
+        "artistas": 95,
+        "faixas_por_artista": 2.695,
+        "fatia_maior_artista": 0.094,
+        "R2_intra_som": 0.017,
+        "R2_intra_artista": 0.284,
+        "tipo": "de artista"
+      },
+      "rock": {
+        "faixas": 267,
+        "media": 42.618,
+        "desvio": 37.847,
+        "artistas": 116,
+        "faixas_por_artista": 2.302,
+        "fatia_maior_artista": 0.101,
+        "R2_intra_som": -0.012,
+        "R2_intra_artista": 0.087,
+        "tipo": "misto"
+      },
+      "rock-n-roll": {
+        "faixas": 750,
+        "media": 35.979,
+        "desvio": 10.254,
+        "artistas": 182,
+        "faixas_por_artista": 4.121,
+        "fatia_maior_artista": 0.049,
+        "R2_intra_som": 0.013,
+        "R2_intra_artista": 0.381,
+        "tipo": "de artista"
+      },
+      "rockabilly": {
+        "faixas": 722,
+        "media": 34.784,
+        "desvio": 14.221,
+        "artistas": 170,
+        "faixas_por_artista": 4.247,
+        "fatia_maior_artista": 0.116,
+        "R2_intra_som": 0.189,
+        "R2_intra_artista": 0.429,
+        "tipo": "de artista"
+      },
+      "romance": {
+        "faixas": 349,
+        "media": 9.195,
+        "desvio": 7.668,
+        "artistas": 48,
+        "faixas_por_artista": 7.271,
+        "fatia_maior_artista": 0.14,
+        "R2_intra_som": -0.017,
+        "R2_intra_artista": 0.129,
+        "tipo": "de artista"
+      },
+      "sad": {
+        "faixas": 757,
+        "media": 52.929,
+        "desvio": 9.677,
+        "artistas": 236,
+        "faixas_por_artista": 3.208,
+        "fatia_maior_artista": 0.069,
+        "R2_intra_som": 0.015,
+        "R2_intra_artista": 0.122,
+        "tipo": "de artista"
+      },
+      "salsa": {
+        "faixas": 897,
+        "media": 31.048,
+        "desvio": 5.836,
+        "artistas": 233,
+        "faixas_por_artista": 3.85,
+        "fatia_maior_artista": 0.043,
+        "R2_intra_som": -0.075,
+        "R2_intra_artista": 0.011,
+        "tipo": "plano"
+      },
+      "samba": {
+        "faixas": 797,
+        "media": 38.821,
+        "desvio": 4.564,
+        "artistas": 159,
+        "faixas_por_artista": 5.013,
+        "fatia_maior_artista": 0.077,
+        "R2_intra_som": -0.046,
+        "R2_intra_artista": 0.139,
+        "tipo": "plano"
+      },
+      "sertanejo": {
+        "faixas": 910,
+        "media": 47.856,
+        "desvio": 3.589,
+        "artistas": 160,
+        "faixas_por_artista": 5.688,
+        "fatia_maior_artista": 0.079,
+        "R2_intra_som": -0.164,
+        "R2_intra_artista": 0.19,
+        "tipo": "plano"
+      },
+      "show-tunes": {
+        "faixas": 917,
+        "media": 32.394,
+        "desvio": 15.251,
+        "artistas": 214,
+        "faixas_por_artista": 4.285,
+        "fatia_maior_artista": 0.076,
+        "R2_intra_som": 0.072,
+        "R2_intra_artista": 0.326,
+        "tipo": "de artista"
+      },
+      "singer-songwriter": {
+        "faixas": 300,
+        "media": 51.81,
+        "desvio": 17.321,
+        "artistas": 127,
+        "faixas_por_artista": 2.362,
+        "fatia_maior_artista": 0.067,
+        "R2_intra_som": -0.051,
+        "R2_intra_artista": 0.225,
+        "tipo": "de artista"
+      },
+      "ska": {
+        "faixas": 811,
+        "media": 36.375,
+        "desvio": 6.462,
+        "artistas": 175,
+        "faixas_por_artista": 4.634,
+        "fatia_maior_artista": 0.067,
+        "R2_intra_som": -0.096,
+        "R2_intra_artista": 0.073,
+        "tipo": "de artista"
+      },
+      "sleep": {
+        "faixas": 813,
+        "media": 43.071,
+        "desvio": 12.973,
+        "artistas": 281,
+        "faixas_por_artista": 2.893,
+        "fatia_maior_artista": 0.069,
+        "R2_intra_som": 0.458,
+        "R2_intra_artista": 0.222,
+        "tipo": "de som"
+      },
+      "songwriter": {
+        "faixas": 324,
+        "media": 50.191,
+        "desvio": 20.593,
+        "artistas": 133,
+        "faixas_por_artista": 2.436,
+        "fatia_maior_artista": 0.049,
+        "R2_intra_som": -0.037,
+        "R2_intra_artista": 0.152,
+        "tipo": "de artista"
+      },
+      "soul": {
+        "faixas": 283,
+        "media": 53.3,
+        "desvio": 25.793,
+        "artistas": 126,
+        "faixas_por_artista": 2.246,
+        "fatia_maior_artista": 0.071,
+        "R2_intra_som": 0.031,
+        "R2_intra_artista": 0.134,
+        "tipo": "de artista"
+      },
+      "spanish": {
+        "faixas": 880,
+        "media": 42.686,
+        "desvio": 16.442,
+        "artistas": 240,
+        "faixas_por_artista": 3.667,
+        "fatia_maior_artista": 0.047,
+        "R2_intra_som": 0.161,
+        "R2_intra_artista": 0.441,
+        "tipo": "de artista"
+      },
+      "study": {
+        "faixas": 985,
+        "media": 26.473,
+        "desvio": 13.891,
+        "artistas": 212,
+        "faixas_por_artista": 4.646,
+        "fatia_maior_artista": 0.087,
+        "R2_intra_som": 0.068,
+        "R2_intra_artista": 0.139,
+        "tipo": "misto"
+      },
+      "swedish": {
+        "faixas": 725,
+        "media": 42.899,
+        "desvio": 13.884,
+        "artistas": 268,
+        "faixas_por_artista": 2.705,
+        "fatia_maior_artista": 0.069,
+        "R2_intra_som": 0.054,
+        "R2_intra_artista": 0.208,
+        "tipo": "de artista"
+      },
+      "synth-pop": {
+        "faixas": 832,
+        "media": 39.87,
+        "desvio": 17.891,
+        "artistas": 177,
+        "faixas_por_artista": 4.701,
+        "fatia_maior_artista": 0.062,
+        "R2_intra_som": 0.004,
+        "R2_intra_artista": 0.184,
+        "tipo": "de artista"
+      },
+      "tango": {
+        "faixas": 986,
+        "media": 20.153,
+        "desvio": 4.219,
+        "artistas": 143,
+        "faixas_por_artista": 6.895,
+        "fatia_maior_artista": 0.095,
+        "R2_intra_som": -0.088,
+        "R2_intra_artista": 0.057,
+        "tipo": "plano"
+      },
+      "techno": {
+        "faixas": 630,
+        "media": 41.227,
+        "desvio": 13.09,
+        "artistas": 247,
+        "faixas_por_artista": 2.551,
+        "fatia_maior_artista": 0.043,
+        "R2_intra_som": -0.004,
+        "R2_intra_artista": 0.175,
+        "tipo": "de artista"
+      },
+      "trance": {
+        "faixas": 804,
+        "media": 40.692,
+        "desvio": 12.372,
+        "artistas": 221,
+        "faixas_por_artista": 3.638,
+        "fatia_maior_artista": 0.087,
+        "R2_intra_som": 0.156,
+        "R2_intra_artista": 0.236,
+        "tipo": "misto"
+      },
+      "trip-hop": {
+        "faixas": 924,
+        "media": 35.093,
+        "desvio": 15.294,
+        "artistas": 118,
+        "faixas_por_artista": 7.831,
+        "fatia_maior_artista": 0.067,
+        "R2_intra_som": 0.074,
+        "R2_intra_artista": 0.282,
+        "tipo": "de artista"
+      },
+      "turkish": {
+        "faixas": 900,
+        "media": 41.63,
+        "desvio": 5.202,
+        "artistas": 324,
+        "faixas_por_artista": 2.778,
+        "fatia_maior_artista": 0.026,
+        "R2_intra_som": -0.044,
+        "R2_intra_artista": 0.127,
+        "tipo": "plano"
+      },
+      "world-music": {
+        "faixas": 947,
+        "media": 41.967,
+        "desvio": 10.908,
+        "artistas": 82,
+        "faixas_por_artista": 11.549,
+        "fatia_maior_artista": 0.176,
+        "R2_intra_som": 0.362,
+        "R2_intra_artista": 0.318,
+        "tipo": "de som"
+      }
+    }
+  }
+}

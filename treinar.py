@@ -334,6 +334,20 @@ def sensibilidade_genero(modelo_base, sementes=(1, 2, 3)):
 
 
 # ---------------------------------------------------------------------- main
+def carregar_dados(com_zeros=False, todos=None):
+    """Dados limpos usados no modelo (sem popularidade zero, salvo pedido)."""
+    todos = pd.read_csv(DADOS_LIMPOS) if todos is None else todos
+    dados = todos if com_zeros else todos[todos["popularidade_zero"] == 0]
+    return dados.reset_index(drop=True)
+
+
+def divisao_principal(dados, semente=SEMENTE):
+    """Divisão 80/20 agrupada por grupo_id. Usada pelo treino, pela análise e
+    pelo app, para que todos vejam exatamente o mesmo conjunto de teste."""
+    divisor = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=semente)
+    return next(divisor.split(dados, groups=dados[GRUPO]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -345,12 +359,10 @@ def main():
     inicio = time.time()
 
     todos = pd.read_csv(DADOS_LIMPOS)
-    dados = todos if args.com_zeros else todos[todos["popularidade_zero"] == 0]
-    dados = dados.reset_index(drop=True)
+    dados = carregar_dados(com_zeros=args.com_zeros, todos=todos)
     X, y, grupos = dados[ATRIBUTOS], dados[ALVO].to_numpy(), dados[GRUPO]
 
-    divisor = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=SEMENTE)
-    treino, teste = next(divisor.split(X, y, grupos))
+    treino, teste = divisao_principal(dados)
     Xt, Xe, yt, ye, gt = X.iloc[treino], X.iloc[teste], y[treino], y[teste], grupos.iloc[treino]
     assert not set(gt) & set(grupos.iloc[teste]), "música no treino e no teste"
     print(f"Faixas: {len(dados)} | treino: {len(Xt)} | teste: {len(Xe)} | "
