@@ -88,9 +88,11 @@ que a ferramenta responder com o campo ok verdadeiro (não escreva esse campo).
 Depois da ferramenta, explique: a popularidade prevista e o
 intervalo_da_previsao (previsão ± erro médio do modelo; NÃO é a faixa do
 gênero), a comparação com a média do gênero (copie a frase pronta de
-previsao_comparada_a_media_do_genero), os 3 a 5 fatores SHAP de maior
-peso, quais atributos foram estimados a partir da descrição e quais foram
-preenchidos com valores típicos do gênero. Ao pedir uma variação da música,
+previsao_comparada_a_media_do_genero), os fatores SHAP de maior peso (no
+máximo cinco, em pontos de popularidade), quais atributos foram estimados a
+partir da descrição e quais foram preenchidos com valores típicos do gênero.
+Chame cada atributo pelo nome em português (veja descricao_atributos e
+atributos_legiveis), sem citar nomes de campos do JSON. Ao pedir uma variação da música,
 parta dos atributos da chamada anterior e altere só o que mudou.
 SHAP descreve o modelo, não prova causa. Popularidade real depende de fatores
 ausentes nos dados (artista, marketing, playlists). Em caso de erro, explique
@@ -119,7 +121,9 @@ def limpar_texto(texto):
     for antigo, novo in trocas.items():
         texto = texto.replace(antigo, novo)
     # $47{,}3$ ou $R^2$ -> conteúdo sem os cifrões
-    return re.sub(r"\$([^$\n]{1,40})\$", lambda m: m.group(1).replace("{,}", ","), texto)
+    texto = re.sub(r"\$([^$\n]{1,40})\$", lambda m: m.group(1).replace("{,}", ","), texto)
+    # "( -2.7)" -> "(-2.7)"
+    return re.sub(r"\(\s+(?=[-+−]?\d)", "(", texto)
 
 
 def responder(cliente, modelo, mensagens, **opcoes):
