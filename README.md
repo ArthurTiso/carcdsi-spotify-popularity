@@ -206,6 +206,7 @@ Observações:
 ├── modelos/                 # gerado pelo treino (não versionado)
 ├── exemplos/                # ficha.json (entrada) e resultado.json (saída de prever)
 ├── resultados/              # métricas e análises (JSON) e figuras 01–13
+├── artigo/                  # artigo no modelo da SBC (artigo.tex, referencias.bib, figuras)
 ├── docs/
 │   ├── decisoes.md          # decisões de metodologia e resultados
 │   ├── dicionario_dados.md  # colunas originais e criadas

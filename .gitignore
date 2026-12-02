@@ -16,3 +16,13 @@ Thumbs.db
 .vscode/
 .idea/
 .ipynb_checkpoints/
+
+# LaTeX (artigo/)
+artigo/*.aux
+artigo/*.bbl
+artigo/*.blg
+artigo/*.log
+artigo/*.out
+artigo/*.fls
+artigo/*.fdb_latexmk
+artigo/*.synctex.gz

@@ -1,0 +1,583 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\graphicspath{{figuras/}}
+\sloppy
+
+\title{Quanto o som explica o sucesso? Fatores e previsibilidade\\
+  da popularidade de músicas no Spotify}
+
+\author{Arthur de Morais Marques\inst{1}, Vinícius Francisco Garcia Sobral\inst{1}}
+
+\address{Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP)\\
+  São Paulo -- SP -- Brasil
+  \email{\{arthur.morais,vinicius.francisco\}@aluno.ifsp.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  We investigate how much audio features explain song popularity on Spotify.
+  On the Spotify Tracks Dataset (114 thousand tracks, 114 genres), with a
+  leakage-free protocol that groups versions of the same song and treats zero
+  popularity as missing, the best regressor (HistGradientBoosting) reaches
+  $R^2 = 0.471 \pm 0.005$, while genre alone explains 0.435: sound adds about
+  6\% of the within-genre variation, and the artist's history, 25\%.
+  Counterfactual and ``sound twin'' experiments confirm that sound adds little.
+  An LLM explains each prediction from SHAP values and program-computed facts;
+  in 90 evaluated explanations, it cited no number absent from the model output.
+\end{abstract}
+
+\begin{resumo}
+  Investigamos quanto as características de áudio explicam a popularidade de
+  músicas no Spotify. No Spotify Tracks Dataset (114 mil faixas, 114 gêneros),
+  com um protocolo sem vazamento, que agrupa versões da mesma música e trata a
+  popularidade zero como ausente, o melhor regressor (HistGradientBoosting)
+  atinge $R^2 = 0{,}471 \pm 0{,}005$, mas o gênero sozinho explica 0,435: o som
+  acrescenta cerca de 6\% da variação dentro do gênero, e o histórico do
+  artista, 25\%. Experimentos contrafactuais e de ``gêmeos sonoros'' confirmam
+  o papel menor do som. Uma LLM explica cada previsão a partir de valores SHAP
+  e de fatos calculados pelo programa; em 90 explicações avaliadas, não citou
+  nenhum número ausente do resultado do modelo.
+\end{resumo}
+
+% =====================================================================
+\section{Introdução}
+
+Plataformas de \textit{streaming} disponibilizam milhões de faixas, e entender
+o que torna uma música popular interessa a artistas, produtoras e curadores de
+\textit{playlists}. O Spotify atribui a cada faixa um índice de popularidade de
+0 a 100, calculado a partir do número de reproduções e de quão recentes elas
+são, e oferecia, por meio de sua API, atributos de áudio como dançabilidade,
+energia e valência. Uma pergunta natural é se esses atributos permitem prever
+a popularidade de uma música.
+
+A área conhecida como \textit{Hit Song Science} estuda essa pergunta há quase
+duas décadas, com resultados modestos \cite{pachet:2008,herremans:2014}. Ao
+mesmo tempo, experimentos sobre mercados culturais mostram que o sucesso
+depende fortemente de influência social, o que limita a previsibilidade a
+partir das características da obra \cite{salganik:2006}.
+
+Este trabalho, desenvolvido como projeto final da disciplina CARCDSI, parte de
+uma tarefa de regressão sobre o Spotify Tracks Dataset \cite{pandya:2022} e
+amplia a pergunta: além de prever, queremos entender \emph{quais fatores}
+explicam a popularidade e \emph{até onde} ela é previsível. As contribuições
+são:
+
+\begin{itemize}
+  \item um protocolo de avaliação sem vazamento de dados, que agrupa versões e
+    gravações idênticas da mesma música e trata a popularidade zero como
+    artefato da coleta, com o efeito de cada decisão medido em cinco divisões;
+  \item uma decomposição da popularidade em gênero, som e artista, e uma
+    tipologia dos 114 gêneros segundo o que explica a popularidade em cada um;
+  \item dois experimentos novos sobre o papel do som: um contrafactual
+    (quanto a previsão muda trocando o som ou o gênero) e um de ``gêmeos
+    sonoros'' (músicas que soam quase igual têm popularidades parecidas?);
+  \item um sistema com interface e uma LLM que explica previsões com valores
+    SHAP, seguindo o princípio de que o programa calcula e a LLM apenas redige,
+    com avaliação automática da fidelidade numérica das explicações.
+\end{itemize}
+
+A Seção~\ref{sec:relacionados} apresenta trabalhos relacionados; a
+Seção~\ref{sec:dados}, os dados e o pré-processamento; a
+Seção~\ref{sec:metodo}, a metodologia; a Seção~\ref{sec:resultados}, os
+resultados; a Seção~\ref{sec:sistema}, o sistema com LLM; e as
+Seções~\ref{sec:discussao} e~\ref{sec:conclusao}, a discussão e as conclusões.
+
+% =====================================================================
+\section{Trabalhos relacionados}\label{sec:relacionados}
+
+\textbf{Previsão de sucesso musical.} Pachet e Roy questionaram se
+atributos extraídos do áudio são capazes de prever o sucesso de uma música e
+concluíram que essa ``ciência'' ainda não estava estabelecida
+\cite{pachet:2008}. Trabalhos posteriores obtiveram desempenho moderado com
+atributos de áudio na classificação de sucessos de música eletrônica
+\cite{herremans:2014}, com redes convolucionais aplicadas ao sinal de áudio
+\cite{yang:2017} e com arquiteturas que combinam áudio, letra e metadados
+\cite{martin:2020}. Interiano et al. analisaram décadas de paradas
+de sucesso e encontraram tendências nos atributos acústicos das músicas bem
+colocadas, com previsibilidade apenas parcial \cite{interiano:2018}. Em
+direção complementar, o experimento de Salganik et al. mostrou que a
+influência social aumenta a desigualdade e a imprevisibilidade do sucesso
+\cite{salganik:2006}.
+
+\textbf{Vazamento de dados.} O vazamento ocorre quando informação que não
+estaria disponível no momento da previsão entra na avaliação, produzindo
+resultados otimistas \cite{kaufman:2012}. Kapoor e Narayanan mostraram
+que esse problema é frequente em ciência baseada em aprendizado de máquina
+\cite{kapoor:2023}. Em dados musicais, versões da mesma música (single,
+álbum, coletânea) são uma fonte natural de vazamento, tratada neste trabalho.
+
+\textbf{Explicabilidade e LLMs.} Os valores SHAP decompõem cada previsão em
+contribuições aditivas dos atributos \cite{lundberg:2017}, com cálculo
+eficiente para modelos de árvores \cite{lundberg:2020}. Modelos de linguagem
+podem chamar ferramentas externas para obter informações que não geram
+sozinhos \cite{schick:2023}, mas tendem a produzir conteúdo não sustentado pela
+entrada, fenômeno conhecido como alucinação \cite{ji:2023}. Neste trabalho, a
+LLM recebe os números já calculados pelo modelo e pelo SHAP e é avaliada
+quanto à fidelidade a eles.
+
+% =====================================================================
+\section{Dados e pré-processamento}\label{sec:dados}
+
+O Spotify Tracks Dataset \cite{pandya:2022} contém 114.000 faixas, exatamente
+1.000 por gênero, com 114 gêneros, coletadas em 2022 pela API Web do Spotify.
+Cada faixa tem identificadores (\texttt{track\_id}, artistas, álbum e nome), a
+popularidade (0 a 100) e atributos de áudio estimados pelo Spotify:
+dançabilidade, energia, volume (\textit{loudness}), presença de fala,
+acusticidade, instrumentalidade, presença de plateia (\textit{liveness}),
+valência, andamento, duração, tonalidade, modo, compasso e conteúdo explícito.
+A Tabela~\ref{tab:limpeza} resume a limpeza.
+
+\begin{table}[ht]
+\centering
+\caption{Etapas de limpeza e número de faixas restantes}
+\label{tab:limpeza}
+\begin{tabular}{lr}
+\toprule
+Etapa & Faixas \\
+\midrule
+Arquivo original & 114.000 \\
+Sem artista, álbum ou nome ausentes & 113.999 \\
+Sem linhas 100\% duplicadas & 113.549 \\
+Uma linha por \texttt{track\_id} (gêneros consolidados) & 89.740 \\
+Sem popularidade zero (conjunto do modelo) & 80.393 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Faixas em vários gêneros.} 16.299 faixas aparecem em mais de um gênero,
+com atributos de áudio idênticos. Mantivemos uma linha por \texttt{track\_id},
+com o gênero sorteado entre os rótulos da faixa (semente 42) e a maior
+popularidade registrada. Manter as cópias daria peso maior às músicas mais
+populares, que costumam estar em mais gêneros.
+
+\textbf{Versões da mesma música.} 4.747 músicas (mesmo artista e nome) têm mais
+de um \texttt{track\_id}, por exemplo versão de álbum, single e coletânea. Uma
+auditoria encontrou ainda gravações com áudio idêntico publicadas com outro
+título (como ``\textit{Left and Right (Feat. Jung Kook of BTS)}'' e
+``\textit{Left and Right}''). Criamos um identificador de grupo que une, por
+\textit{union-find}, faixas com o mesmo artista e nome \emph{ou} os mesmos
+atributos de áudio: as 81.206 músicas formam 80.810 grupos. Cada grupo fica
+inteiro no treino ou no teste.
+
+\textbf{Popularidade zero.} Após a consolidação, 9.347 faixas (10,4\%) têm
+popularidade zero, um pico isolado na distribuição
+(Figura~\ref{fig:distribuicao}). Há indícios de que se trata de um artefato da
+coleta, e não de músicas sem ouvintes: 2.881 dessas faixas têm outra versão da
+mesma música com popularidade positiva, 66\% são de artistas com outras faixas
+populares, e os zeros se concentram em poucos gêneros (74\% em \textit{jazz},
+66\% em \textit{iranian}). Tratamos a popularidade zero como alvo ausente e
+medimos o efeito dessa decisão na Seção~\ref{sec:robustez}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.8\textwidth]{01_distribuicao_popularidade.png}
+\caption{Distribuição da popularidade após a consolidação por \texttt{track\_id}}
+\label{fig:distribuicao}
+\end{figure}
+
+\textbf{Valores inválidos e atributos.} Andamento igual a zero (157 faixas) e
+compasso 0 ou 1 (1.008 faixas) foram tratados como ausentes e imputados dentro
+do \textit{pipeline} de treino. Os identificadores foram removidos dos
+atributos de entrada; a duração foi convertida para minutos, e tonalidade,
+compasso e gênero foram codificados em \textit{one-hot}.
+
+\textbf{Análise exploratória.} Nenhum atributo de áudio tem correlação de
+Spearman com a popularidade acima de 0,20 em módulo; a maior é a da
+instrumentalidade ($-0{,}197$). Há forte colinearidade entre energia e volume
+($0{,}75$) e entre energia e acusticidade ($-0{,}70$). Já a média de
+popularidade do gênero sozinha explica $R^2 = 0{,}44$ do conjunto, primeiro
+indício de que o gênero domina o problema.
+
+% =====================================================================
+\section{Metodologia}\label{sec:metodo}
+
+\subsection{Protocolo de avaliação}
+
+Os dados foram divididos em 80\% para treino (64.298 faixas) e 20\% para teste
+(16.095), com \texttt{GroupShuffleSplit} pelo identificador de grupo e semente
+42. Os hiperparâmetros foram escolhidos por validação cruzada agrupada
+(\texttt{GroupKFold}, 5 partições) apenas no treino, usando o RMSE; o melhor
+modelo foi escolhido pelo RMSE da validação cruzada, e o teste foi usado
+somente para relatar MAE, MSE, RMSE e $R^2$. As previsões foram limitadas ao
+intervalo de 0 a 100. A implementação usa o \textit{scikit-learn}
+\cite{pedregosa:2011}.
+
+\subsection{Modelos}
+
+Comparamos: (i) um \textit{Dummy} que prevê a média do treino; (ii) a média de
+popularidade do gênero; (iii) regressão Ridge \cite{hoerl:1970}, com
+$\alpha \in \{0{,}1; 1; 10; 100; 1000\}$; (iv) Random Forest
+\cite{breiman:2001}, com 150 árvores e 8 combinações de profundidade, tamanho
+mínimo de folha e fração de atributos; e (v) HistGradientBoosting
+\cite{friedman:2001,ke:2017}, com 15 combinações de taxa de aprendizado,
+número de iterações, folhas e regularização. A média do gênero não estava
+prevista no projeto original e foi incluída para medir quanto os atributos de
+áudio acrescentam ao gênero.
+
+\subsection{Interpretação}
+
+A importância global dos atributos foi medida por permutação no teste (aumento
+do RMSE ao embaralhar cada atributo, com o gênero tratado como um único
+atributo). Cada previsão individual é explicada com o \texttt{TreeExplainer} do
+SHAP \cite{lundberg:2020}; as contribuições das colunas \textit{one-hot} são
+somadas por atributo original, e o programa confere que valor base mais
+contribuições reproduz a previsão.
+
+\subsection{Experimentos de robustez}
+
+Com uma única divisão, trocar as músicas do teste já altera o $R^2$ em cerca de
+0,01, o mesmo tamanho de algumas diferenças comparadas. Por isso, com os
+hiperparâmetros escolhidos, cada cenário foi repetido nas mesmas cinco divisões
+(sementes 42, 1, 2, 3 e 4): o protocolo principal; com a popularidade zero;
+com divisão aleatória, sem agrupar versões; e agrupando por artista principal,
+para simular artistas que não aparecem no treino. O sorteio do gênero da
+consolidação também foi refeito com outras três sementes.
+
+\subsection{Análises de fatores}
+
+\textbf{Camadas.} Nas mesmas cinco divisões, comparamos quatro previsões: a
+média do gênero; o modelo do sistema (gênero e som); a média do gênero somada
+ao desvio do artista; e o HistGradientBoosting com o desvio do artista como
+atributo adicional. O desvio do artista é a média de (popularidade $-$ média
+do gênero) das faixas do artista principal no treino, encolhida por
+$n/(n+5)$; para as faixas do próprio treino, ele é calculado fora da partição
+(\texttt{GroupKFold}) para evitar vazamento do alvo. O artista entra apenas
+nesta análise: o sistema prevê somente a partir do gênero e do som.
+
+\textbf{Tipologia dos gêneros.} Para cada gênero, calculamos quanto o som e o
+artista explicam da variação dentro do gênero ($R^2$ intragênero, isto é,
+$1 - \mathrm{SSE}_{\mathrm{modelo}}/\mathrm{SSE}_{\mathrm{média\ do\ gênero}}$),
+juntando as previsões de teste das cinco divisões. Um gênero é \emph{plano} se o
+desvio-padrão da popularidade é menor que 6 pontos; \emph{de artista} se o
+$R^2$ do artista supera o do som em pelo menos 0,10; \emph{de som} se o $R^2$ do
+som é maior ou igual ao do artista; e \emph{misto} nos demais casos. Os limites
+são escolhas descritivas.
+
+\textbf{Contrafactual.} Para 2.000 músicas sorteadas do teste, trocamos o som
+(todos os atributos exceto o gênero) pelo de 200 músicas reais do treino do
+mesmo gênero, o que mantém as mudanças realistas, e registramos quanto a
+previsão do modelo varia. Comparamos com a troca do gênero, mantendo o som,
+para os cinco gêneros com som médio mais próximo da música e para todos os
+gêneros.
+
+\textbf{Gêmeos sonoros.} Para cada faixa, buscamos a faixa do mesmo gênero
+mais próxima nos dez atributos contínuos de som padronizados, excluindo versões
+da mesma música, e comparamos a diferença de popularidade do par com a de uma
+faixa sorteada do mesmo gênero.
+
+% =====================================================================
+\section{Resultados}\label{sec:resultados}
+
+\subsection{Desempenho dos modelos}
+
+A Tabela~\ref{tab:modelos} mostra as métricas no teste. O HistGradientBoosting
+teve o menor erro na validação cruzada e no teste, com erro absoluto médio de
+9,2 pontos de popularidade, contra 15,2 do \textit{Dummy}. A média do gênero
+sozinha, porém, já alcança $R^2 = 0{,}432$, e o Random Forest ficou abaixo do
+Ridge: com 114 colunas \textit{one-hot} de gênero, a floresta sorteia poucas
+dessas colunas a cada divisão e aproveita pior o efeito do gênero.
+
+\begin{table}[ht]
+\centering
+\caption{Desempenho no teste (16.095 faixas) e RMSE da validação cruzada}
+\label{tab:modelos}
+\begin{tabular}{lrrrrr}
+\toprule
+Modelo & RMSE (VC) & MAE & MSE & RMSE & $R^2$ \\
+\midrule
+Dummy (média) & 18,13 & 15,21 & 332,3 & 18,23 & 0,000 \\
+Média do gênero & 13,60 & 9,82 & 188,7 & 13,74 & 0,432 \\
+Ridge ($\alpha = 1$) & 13,52 & 9,76 & 186,6 & 13,66 & 0,439 \\
+Random Forest & 13,98 & 10,41 & 198,2 & 14,08 & 0,404 \\
+\textbf{HistGradientBoosting} & \textbf{13,18} & \textbf{9,24} & \textbf{176,0} & \textbf{13,27} & \textbf{0,470} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na importância por permutação, embaralhar o gênero aumenta o RMSE em 6,89
+pontos; o segundo atributo, a instrumentalidade, aumenta 0,40, e tonalidade,
+modo e compasso têm importância próxima de zero. O modelo também encolhe as
+previsões em direção à média: o viés médio (previsto $-$ real) é de $+11{,}4$
+pontos nas faixas com popularidade real entre 1 e 20 e de $-33{,}4$ nas faixas
+entre 81 e 100 (113 faixas). Ou seja, o modelo não identifica sucessos.
+
+\subsection{Robustez e vazamento}\label{sec:robustez}
+
+A Tabela~\ref{tab:cenarios} resume os cenários repetidos em cinco divisões. O
+protocolo principal tem $R^2 = 0{,}471 \pm 0{,}005$. Incluir a popularidade
+zero reduz o $R^2$ para 0,350: o modelo passa a tentar prever um artefato da
+coleta. A divisão aleatória, em que cerca de 1.300 faixas do teste têm outra
+versão da mesma música no treino, infla o $R^2$ em $+0{,}016 \pm 0{,}007$, com
+aumento nas cinco divisões; a diferença é pequena, mas sistemática. Testar só
+com artistas ausentes do treino reduz o $R^2$ em $0{,}018 \pm 0{,}018$ (redução
+em quatro das cinco divisões). Refazer o sorteio do gênero produziu
+$R^2 = 0{,}476 \pm 0{,}006$, sem alterar as conclusões.
+
+\begin{table}[ht]
+\centering
+\caption{HistGradientBoosting em cinco divisões (média $\pm$ desvio-padrão)}
+\label{tab:cenarios}
+\begin{tabular}{lcc}
+\toprule
+Cenário & $R^2$ & MAE \\
+\midrule
+Agrupado por música, sem zeros (protocolo) & 0,471 $\pm$ 0,005 & 9,26 \\
+Agrupado por música, com zeros & 0,350 $\pm$ 0,006 & 11,76 \\
+Divisão aleatória, sem zeros & 0,488 $\pm$ 0,007 & 9,17 \\
+Agrupado por artista, sem zeros & 0,453 $\pm$ 0,015 & 9,43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gênero, som e artista}
+
+A Tabela~\ref{tab:camadas} mostra a decomposição em camadas. O som acrescenta
+0,036 de $R^2$ ao gênero, o que corresponde a 6,4\% da variação dentro do
+gênero; o histórico do artista acrescenta 0,140, ou 24,8\%. Em outras palavras,
+\emph{quem} interpreta a música pesa cerca de quatro vezes mais do que
+\emph{como} ela soa. No teste, 89\% das faixas são de artistas presentes no
+treino; para os demais, o histórico não existe, e o modelo do sistema tem
+$R^2 = 0{,}41$. Curiosamente, para esses artistas novos o modelo treinado com o
+desvio do artista prevê melhor (0,443) do que o modelo só de som (0,409),
+embora o desvio deles seja zero. Uma hipótese é que, ao descontar o artista no
+treino, o modelo atribui ao som apenas o que de fato é do som.
+
+\begin{table}[ht]
+\centering
+\caption{Decomposição em camadas (média de cinco divisões)}
+\label{tab:camadas}
+\begin{tabular}{lcccc}
+\toprule
+Previsão a partir de & $R^2$ & MAE & $R^2$ intragênero & $R^2$ artista novo \\
+\midrule
+Média do gênero & 0,435 & 9,81 & -- & 0,373 \\
+Gênero + som (sistema) & 0,471 & 9,26 & 0,064 & 0,409 \\
+Gênero + artista & 0,575 & 7,96 & 0,248 & 0,373 \\
+Gênero + som + artista & 0,602 & 7,38 & 0,295 & 0,443 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tipologia dos gêneros}
+
+Os gêneros diferem bastante entre si (Figura~\ref{fig:tipologia}). Em 79 dos
+114, o artista explica claramente mais do que o som; em 8 (por exemplo,
+\textit{classical}, \textit{sleep} e \textit{world-music}), o som explica mais;
+15 são mistos; e 12 são planos, com popularidade quase constante. As medianas
+de $R^2$ intragênero são 0,024 para o som e 0,209 para o artista, e o som chega
+a piorar a previsão em relação à média do gênero em 46 gêneros. Os seis gêneros
+brasileiros (\textit{brazil}, \textit{forro}, \textit{mpb}, \textit{pagode},
+\textit{samba} e \textit{sertanejo}) estão entre os planos: nesta amostra,
+quase todas as suas faixas têm popularidade entre 39 e 48 (desvio de 3,6 a 4,8
+pontos). Trata-se de uma característica da coleta, e não de uma conclusão sobre
+a música brasileira.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.78\textwidth]{11_tipologia_generos.png}
+\caption{Quanto o som e o artista explicam a popularidade dentro de cada
+  gênero; o tamanho do ponto indica a variação da popularidade no gênero}
+\label{fig:tipologia}
+\end{figure}
+
+\subsection{Contrafactual: mudar o som ou o gênero}
+
+Trocar o som de uma música pelo de músicas reais do mesmo gênero move a
+previsão em 18 pontos (amplitude mediana entre a menor e a maior previsão), com
+ganho máximo mediano de 8,3 pontos. Trocar para um gênero sonoramente vizinho
+move a previsão em 26 pontos, e trocar para qualquer gênero, em 53
+(Figura~\ref{fig:contrafactual}). Em 56\% das músicas, o melhor gênero vizinho
+rende mais do que a melhor troca de som. Isoladamente, cada atributo de som,
+do percentil 10 ao 90 do gênero, move a previsão em apenas 0,9 a 2,3 pontos.
+Esses números descrevem como o \emph{modelo} reage, e não um efeito causal:
+mudar o gênero de uma música não é uma intervenção realista.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{12_contrafactual.png}
+\caption{Variação da previsão ao trocar o som ou o gênero (esquerda) e ao
+  mover um atributo de som do percentil 10 ao 90 do gênero (direita)}
+\label{fig:contrafactual}
+\end{figure}
+
+\subsection{Gêmeos sonoros}
+
+A faixa mais parecida no som, de outro artista e do mesmo gênero, difere em 6
+pontos de popularidade (mediana), quase o mesmo que uma faixa sorteada do
+gênero, que difere em 7 (Figura~\ref{fig:gemeos}). Prever a popularidade pela
+média dos cinco vizinhos sonoros de outros artistas é pior do que usar a média
+do gênero ($R^2$ intragênero de $-0{,}14$), e em 10,6\% dos pares mais
+parecidos a diferença chega a 30 pontos ou mais. A Tabela~\ref{tab:gemeos}
+traz exemplos.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.75\textwidth]{13_gemeos_sonoros.png}
+\caption{Diferença de popularidade entre vizinhos sonoros e entre faixas
+  sorteadas do mesmo gênero}
+\label{fig:gemeos}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Exemplos de gêmeos sonoros (mesmo gênero, outro artista)}
+\label{tab:gemeos}
+\begin{tabular}{llr}
+\toprule
+Gênero & Par de músicas & Popularidade \\
+\midrule
+industrial & Rammstein, \textit{Radio} $\times$ Area 11, \textit{Tokyo House Party} & 70 $\times$ 28 \\
+french & Indila, \textit{Dernière danse} $\times$ Zed Yun Pavarotti, \textit{Mon frère} & 76 $\times$ 33 \\
+trip-hop & Röyksopp, \textit{Eple} $\times$ Groove Armada, \textit{Don't Give Up} & 55 $\times$ 13 \\
+mandopop & Jay Chou, \textit{Qing Tian} $\times$ Olivia Ong, \textit{It's Real} & 64 $\times$ 22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Sistema e uso de LLM}\label{sec:sistema}
+
+A Figura~\ref{fig:arquitetura} mostra a arquitetura. O modelo
+HistGradientBoosting é salvo junto com a preparação dos dados, e cada previsão
+gera um JSON com a ficha da música, a popularidade prevista, o intervalo de
+erro típico, as contribuições SHAP e o contexto do gênero. A LLM
+(\textit{nemotron-3.5-bolt-e4b}, servida pela NVIDIA e acessada pelo SDK da
+OpenAI) atua em três modos: (i) relato, que explica o JSON; (ii) conversa, que
+responde perguntas com histórico; e (iii) assistente, em que a pessoa descreve
+a música em texto livre e a LLM chama uma ferramenta \cite{schick:2023} que
+executa o modelo de ML. Na ferramenta, só o gênero é obrigatório e restrito
+aos 114 gêneros; atributos que a descrição não permite estimar recebem o valor
+típico do gênero no treino.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  caixa/.style={draw, rounded corners, align=center, font=\small,
+    minimum height=1.05cm, text width=2.45cm},
+  seta/.style={-{Stealth}, thick},
+  rotulo/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  \node[caixa] (dados) {Dataset\\114 mil faixas};
+  \node[caixa, right=0.55cm of dados] (prep) {Preparação\\grupos e zeros};
+  \node[caixa, right=0.55cm of prep] (treino) {Treino\\5 modelos};
+  \node[caixa, right=0.55cm of treino] (prever) {Previsão\\+ SHAP};
+  \node[caixa, below=1.5cm of prever] (fatos) {Fatos prontos\\(JSON)};
+  \node[caixa, below=1.5cm of prep] (llm) {LLM (NVIDIA)\\redige o texto};
+  \node[caixa, below=1.5cm of dados] (app) {Interface\\(Streamlit)};
+  \draw[seta] (dados) -- (prep);
+  \draw[seta] (prep) -- (treino);
+  \draw[seta] (treino) -- (prever);
+  \draw[seta] (prever) -- (fatos);
+  \draw[seta] (fatos) -- (llm);
+  \draw[seta] (llm) -- (app);
+  \draw[seta, dashed] (llm.north east) -- node[rotulo, sloped, above] {ferramenta: executa o modelo} (prever.south west);
+  \draw[seta] (fatos.south) -- ++(0,-0.45) -| node[rotulo, pos=0.25, below] {números e SHAP} (app.south);
+\end{tikzpicture}
+\caption{Arquitetura do sistema: o programa calcula previsões e fatos; a LLM
+  apenas redige ou pede a execução do modelo}
+\label{fig:arquitetura}
+\end{figure}
+
+A interface tem uma aba para explorar as 16.095 músicas do teste: ela mostra a
+popularidade real e a prevista, as contribuições SHAP e um simulador
+``e se?'' que recalcula a previsão quando o som ou o gênero mudam
+(Figura~\ref{fig:interface}). No exemplo, \textit{Lost}, de Frank Ocean, tem
+popularidade real 85 e prevista 67; a explicação da LLM lembra que o modelo não
+conhece o artista, coerente com os resultados da seção anterior.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.72\textwidth]{interface_explorar.png}
+\caption{Aba ``Explorar músicas'': popularidade real e prevista e
+  contribuições SHAP de uma faixa do teste}
+\label{fig:interface}
+\end{figure}
+
+\textbf{O programa calcula, a LLM redige.} Durante o desenvolvimento, a LLM
+cometeu erros que o programa sabe evitar: afirmou que 47,4 era ``inferior'' a
+46,7, que a tonalidade 5 era Ré (é Fá), que $-6{,}9$~dB era um volume baixo
+(é alto para o conjunto) e copiou números com dígitos trocados. As correções
+seguiram um mesmo princípio: o programa entrega fatos prontos, como frases de
+comparação (``4,2 pontos acima da média do gênero''), nomes legíveis de
+tonalidade e modo, descrições dos atributos com a mediana do conjunto e números
+já arredondados (três casas para métricas como o $R^2$), e a LLM apenas os
+redige, com temperatura zero. Marcações em \LaTeX\ na resposta são convertidas
+em texto pelo programa.
+
+\textbf{Avaliação da fidelidade.} Um verificador automático extrai cada número
+citado em uma explicação e confere se ele existe no JSON enviado à LLM,
+aceitando arredondamento e as diferenças entre a previsão e as médias. Em 90
+explicações (30 por configuração, para cinco músicas de gêneros diferentes),
+nenhuma configuração citou número inexistente nem usou \LaTeX. Os erros
+observados durante o desenvolvimento eram, portanto, intermitentes, e a
+avaliação não mostra diferença entre as configurações. Ela também tem limites:
+o verificador não detecta arredondamento excessivo nem erros de raciocínio,
+que foram tratados por construção e conferidos manualmente, e foi usado um
+único modelo de linguagem.
+
+% =====================================================================
+\section{Discussão e limitações}\label{sec:discussao}
+
+Os resultados indicam que um $R^2$ moderado não é falha de modelagem, e sim um
+limite do problema com estes dados. A popularidade depende de fatores ausentes
+do conjunto, como a fama do artista, gravadora, divulgação, inclusão em
+\textit{playlists} editoriais e data de lançamento, e o próprio histórico do
+artista, quando disponível, explica cerca de quatro vezes mais do que o som.
+Isso é coerente com a literatura sobre a imprevisibilidade do sucesso
+\cite{salganik:2006,pachet:2008}. A mesma gravação, publicada em versões
+diferentes, pode ter popularidade 75 em uma e 1 em outra, um ruído que nenhum
+modelo de áudio elimina.
+
+O protocolo de avaliação também importa. Sem agrupar versões da mesma música,
+o $R^2$ é inflado de forma sistemática, e incluir a popularidade zero muda o
+próprio alvo do problema, como alertam os estudos sobre vazamento
+\cite{kaufman:2012,kapoor:2023}. Repetir os cenários em várias divisões foi
+necessário porque a variação entre divisões tem a mesma ordem de grandeza de
+algumas diferenças medidas.
+
+Há limitações importantes. A amostra tem exatamente 1.000 faixas por gênero e
+não representa o catálogo do Spotify; a popularidade é um retrato de 2022; e os
+atributos de áudio são estimativas do Spotify, cujo cálculo não é público e
+cujo acesso pela API foi encerrado para novas aplicações em 2024
+\cite{spotify:2024}, o que impede atualizar ou estender o conjunto. O
+contrafactual descreve o comportamento do modelo, não efeitos causais, e a
+tipologia depende de limites escolhidos de forma descritiva. Por fim, o
+artista foi usado apenas na análise; o sistema, que prevê sem conhecer o
+artista, é mais útil para estimar a popularidade típica de uma música do que
+para identificar sucessos.
+
+% =====================================================================
+\section{Conclusão}\label{sec:conclusao}
+
+Este trabalho mostrou que, no Spotify Tracks Dataset, a popularidade prevista
+vem principalmente do gênero ($R^2 = 0{,}435$ sozinho); o som acrescenta pouco
+(6,4\% da variação dentro do gênero), e o histórico do artista acrescenta
+cerca de quatro vezes mais. Experimentos contrafactuais e de gêmeos sonoros
+reforçam essa conclusão: músicas que soam quase igual têm popularidades quase
+tão diferentes quanto músicas sorteadas do mesmo gênero. O sistema
+desenvolvido combina o modelo, explicações com SHAP e uma LLM que redige a
+partir de fatos calculados pelo programa, com fidelidade numérica verificada
+automaticamente.
+
+Como trabalhos futuros, sugerimos avaliar outros modelos de linguagem e
+estender a verificação automática a erros de raciocínio, investigar a hipótese
+de que descontar o artista melhora o que o modelo aprende sobre o som e testar
+modelos específicos por gênero, já que o som ajuda em alguns gêneros e
+atrapalha em outros. O código, os dados e os resultados estão disponíveis em
+\url{https://github.com/ArthurTiso/carcdsi-spotify-popularity}.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}
