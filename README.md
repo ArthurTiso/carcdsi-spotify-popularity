@@ -20,27 +20,30 @@ em texto livre em uma previsão (*tool calling*).
 ### Visão geral
 
 ```
-dataset.csv ─► preparar.py ─► explorar.py ─► treinar.py ─► prever.py ─► processar.py / app.py
- (Kaggle)       limpeza        gráficos EDA   5 modelos +    ficha.json →   LLM explica e
-                                              CV agrupada    previsão+SHAP  conversa
-                                                  │
-                                                  └─► analisar.py: fatores da popularidade
-                                                      (gênero × som × artista, gêneros,
-                                                       contrafactual, gêmeos sonoros)
+dados/bruto/dataset.csv
+   │  src/dados/preparar.py    limpeza, duplicatas, grupos da mesma música
+   │  src/dados/explorar.py    análise exploratória (figuras 01–05)
+   ▼
+   │  src/modelo/treinar.py    5 modelos, validação cruzada agrupada (figuras 06–09)
+   │  src/modelo/prever.py     ficha → previsão + SHAP
+   ▼
+   ├─► src/analise/analisar.py  fatores da popularidade (figuras 10–13)
+   ├─► src/llm/processar.py     LLM explica, conversa e chama o modelo (tool calling)
+   └─► app.py                   interface Streamlit
 ```
 
-| Script | O que faz | Gera |
+| Módulo | O que faz | Gera |
 |---|---|---|
-| `preparar.py` | limpeza: duplicatas, valores inválidos, agrupamento de versões da mesma música, marcação da popularidade zero | `dados/processado/spotify_limpo.csv`, `resultados/preparacao.json` |
-| `explorar.py` | análise exploratória | `resultados/figuras/01..05_*.png`, `resultados/eda.json` |
-| `treinar.py` | Dummy, média do gênero, Ridge, Random Forest e HistGradientBoosting; ajuste por validação cruzada agrupada (5 folds); métricas; importância por permutação; experimentos | `modelos/modelo.joblib`, `resultados/metricas.json`, `resultados/figuras/06..09_*.png` |
-| `prever.py` | lê `ficha.json`, valida, prevê e explica com SHAP | `resultado.json` |
-| `processar.py` | LLM: relato, chat e assistente com *tool calling* | — |
-| `analisar.py` | análises do artigo: quanto explicam gênero, som e artista; perfil dos 114 gêneros; experimento contrafactual; gêmeos sonoros | `resultados/analise.json`, `resultados/figuras/10..13_*.png` |
-| `app.py` | interface Streamlit: explorar músicas reais (real × previsto, "e se?", músicas que soam parecido), formulário e assistente | — |
-| `verificar.py` | confere instalação, dados, modelo, previsão e (com `--llm`) a chave | — |
-| `avaliar_llm.py` | mede se a LLM cita só números que existem no resultado | `resultados/avaliacao_llm.json` |
-| `config.py` | caminhos, colunas e semente compartilhados | — |
+| `src/dados/preparar.py` | limpeza: duplicatas, valores inválidos, agrupamento de versões da mesma música, marcação da popularidade zero | `dados/processado/spotify_limpo.csv`, `resultados/preparacao.json` |
+| `src/dados/explorar.py` | análise exploratória | `resultados/figuras/01..05_*.png`, `resultados/eda.json` |
+| `src/modelo/treinar.py` | Dummy, média do gênero, Ridge, Random Forest e HistGradientBoosting; ajuste por validação cruzada agrupada (5 folds); métricas; importância por permutação; experimentos | `modelos/modelo.joblib`, `resultados/metricas.json`, `resultados/figuras/06..09_*.png` |
+| `src/modelo/prever.py` | lê uma ficha (`exemplos/ficha.json`), valida, prevê e explica com SHAP | `exemplos/resultado.json` |
+| `src/analise/analisar.py` | análises do artigo: quanto explicam gênero, som e artista; perfil dos 114 gêneros; contrafactual; gêmeos sonoros | `resultados/analise.json`, `resultados/figuras/10..13_*.png` |
+| `src/llm/processar.py` | LLM: relato, chat e assistente com *tool calling* | — |
+| `src/llm/avaliar.py` | mede se a LLM cita só números que existem no resultado | `resultados/avaliacao_llm.json` |
+| `src/verificar.py` | confere instalação, dados, modelo, previsão e (com `--llm`) a chave | — |
+| `src/config.py`, `src/graficos.py` | caminhos, colunas, semente; estilo das figuras | — |
+| `app.py` | interface: explorar músicas reais (real × previsto, "e se?", músicas que soam parecido), formulário e assistente | — |
 
 Decisões de metodologia (com justificativa e números) estão em
 [`docs/decisoes.md`](docs/decisoes.md); a descrição de cada coluna, original
@@ -75,12 +78,12 @@ Hiperparâmetros escolhidos por validação cruzada agrupada (5 folds).
   testar só com artistas que não estão no treino reduz o R² em 0,018. Refazer
   o sorteio do gênero não muda os resultados.
 - **Fidelidade da LLM:** em 90 explicações geradas para cinco músicas
-  (`avaliar_llm.py`), nenhuma citou número que não estivesse no resultado do
+  (`src/llm/avaliar.py`), nenhuma citou número que não estivesse no resultado do
   modelo. Erros vistos durante o desenvolvimento ("47,4 é inferior a 46,7",
   tonalidade errada, LaTeX no texto) eram intermitentes e foram tratados por
   construção: comparações e nomes são calculados pelo programa, não pela LLM.
 
-#### Fatores da popularidade (`analisar.py`)
+#### Fatores da popularidade (`src/analise/analisar.py`)
 
 **Quanto cada fator explica** (média de 5 divisões; o artista entra só nesta
 análise, não no sistema):
@@ -128,21 +131,22 @@ Figuras da análise e dos modelos: [`resultados/figuras/`](resultados/figuras/).
 ### Como executar
 
 Requisitos: **Python 3.14** e uma chave da NVIDIA (build.nvidia.com) para a parte
-de LLM. O dataset original já está em `dados/bruto/dataset.csv`.
+de LLM. O dataset original já está em `dados/bruto/dataset.csv`. Todos os
+comandos são executados **na raiz do projeto**.
 
-**Windows (PowerShell)** — execute uma linha por vez, na pasta do projeto:
+**Windows (PowerShell)** — uma linha por vez:
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe preparar.py
-.\.venv\Scripts\python.exe explorar.py
-.\.venv\Scripts\python.exe treinar.py
-.\.venv\Scripts\python.exe analisar.py
-.\.venv\Scripts\python.exe prever.py
+.\.venv\Scripts\python.exe -m src.dados.preparar
+.\.venv\Scripts\python.exe -m src.dados.explorar
+.\.venv\Scripts\python.exe -m src.modelo.treinar
+.\.venv\Scripts\python.exe -m src.analise.analisar
+.\.venv\Scripts\python.exe -m src.modelo.prever
 $env:NVIDIA_API_KEY = "nvapi-..."
-.\.venv\Scripts\python.exe verificar.py --llm
-.\.venv\Scripts\python.exe processar.py --modo relato
+.\.venv\Scripts\python.exe -m src.verificar --llm
+.\.venv\Scripts\python.exe -m src.llm.processar --modo relato
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
@@ -151,27 +155,33 @@ $env:NVIDIA_API_KEY = "nvapi-..."
 ```bash
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python preparar.py
-.venv/bin/python explorar.py
-.venv/bin/python treinar.py
-.venv/bin/python analisar.py
-.venv/bin/python prever.py
+.venv/bin/python -m src.dados.preparar
+.venv/bin/python -m src.dados.explorar
+.venv/bin/python -m src.modelo.treinar
+.venv/bin/python -m src.analise.analisar
+.venv/bin/python -m src.modelo.prever
 export NVIDIA_API_KEY="nvapi-..."
-.venv/bin/python verificar.py --llm
-.venv/bin/python processar.py --modo relato
+.venv/bin/python -m src.verificar --llm
+.venv/bin/python -m src.llm.processar --modo relato
 .venv/bin/python -m streamlit run app.py
 ```
 
+**Atalho para só testar o app (sem treinar):** depois de instalar e rodar
+`src.dados.preparar`, coloque o `modelo.joblib` anexado à release em
+`modelos/modelo.joblib` e abra o app. As figuras e os resultados do artigo já
+estão versionados em `resultados/`.
+
 Observações:
 
-- `treinar.py` leva cerca de 20 minutos em 4 núcleos (busca de hiperparâmetros e experimentos). Para testar
-  o código mais rápido: `treinar.py --rapido`. Para o experimento com a
-  popularidade zero no modelo principal: `treinar.py --com-zeros`.
-- `analisar.py` leva cerca de 3 minutos e precisa do modelo treinado. Para
-  rodar só uma parte: `analisar.py --parte camadas|generos|contrafactual|gemeos`.
-- `processar.py` tem três modos: `--modo relato` (explica `resultado.json`),
-  `--modo chat` (relato + conversa) e `--modo assistente` (descreva a música
-  em texto; a LLM chama o modelo de ML).
+- `src.modelo.treinar` leva cerca de 20 minutos em 4 núcleos (busca de
+  hiperparâmetros e experimentos). Para testar o código mais rápido: `--rapido`.
+  Para o experimento com a popularidade zero no modelo principal: `--com-zeros`.
+- `src.analise.analisar` leva cerca de 3 minutos e precisa do modelo treinado.
+  Para rodar só uma parte: `--parte camadas|generos|contrafactual|gemeos`.
+- `src.llm.processar` tem três modos: `--modo relato` (explica
+  `exemplos/resultado.json`), `--modo chat` (relato + conversa) e
+  `--modo assistente` (descreva a música em texto; a LLM chama o modelo de ML).
+- `src.modelo.prever` aceita outra ficha: `--ficha minha.json --saida saida.json`.
 - Modelo de LLM padrão: `nvidia/nemotron-3.5-bolt-e4b`. Para trocar, defina
   `NVIDIA_MODEL` (ex.: `nvidia/nemotron-3.5-lightning-30b-a3b`). Para usar outro
   serviço compatível com a API da OpenAI, defina também `LLM_BASE_URL`.
@@ -180,22 +190,27 @@ Observações:
 ### Estrutura
 
 ```
-├── config.py, preparar.py, explorar.py, treinar.py, prever.py, processar.py, app.py
-├── analisar.py, verificar.py, avaliar_llm.py
-├── ficha.json               # exemplo de entrada para prever.py
-├── requirements.txt         # versões fixas
+├── app.py                   # interface (streamlit run app.py)
+├── requirements.txt         # versões fixas (Python 3.14)
+├── src/                     # código do sistema
+│   ├── config.py            # caminhos, colunas, semente, origem do dataset
+│   ├── graficos.py          # estilo comum das figuras
+│   ├── verificar.py         # checagem da instalação
+│   ├── dados/               # preparar.py, explorar.py
+│   ├── modelo/              # treinar.py, prever.py
+│   ├── analise/             # analisar.py
+│   └── llm/                 # processar.py, avaliar.py
 ├── dados/
 │   ├── bruto/dataset.csv    # original do Kaggle
-│   ├── origem.json          # fonte e contagem de linhas
-│   └── processado/          # gerado por preparar.py (não versionado)
-├── modelos/                 # gerado por treinar.py (não versionado)
-├── resultado.json           # saída de prever.py para ficha.json (exemplo)
-├── resultados/              # métricas (JSON) e figuras
-├── .streamlit/config.toml   # aparência da interface
-└── docs/
-    ├── decisoes.md          # decisões de metodologia
-    ├── dicionario_dados.md  # colunas originais e criadas
-    └── imagens/             # telas da interface
+│   └── processado/          # gerado pela preparação (não versionado)
+├── modelos/                 # gerado pelo treino (não versionado)
+├── exemplos/                # ficha.json (entrada) e resultado.json (saída de prever)
+├── resultados/              # métricas e análises (JSON) e figuras 01–13
+├── docs/
+│   ├── decisoes.md          # decisões de metodologia e resultados
+│   ├── dicionario_dados.md  # colunas originais e criadas
+│   └── imagens/             # telas da interface
+└── .streamlit/config.toml   # aparência da interface
 ```
 
 ### Dados
@@ -220,17 +235,17 @@ explains every prediction with **SHAP**, and uses an **LLM** (NVIDIA, through
 the OpenAI SDK) to communicate the result and to turn a free-text description
 into a prediction (*tool calling*).
 
-| Script | Purpose |
+| Module | Purpose |
 |---|---|
-| `preparar.py` | data cleaning (duplicates, invalid values, grouping versions of the same song, flagging zero popularity) |
-| `explorar.py` | exploratory data analysis (figures in `resultados/figuras/`) |
-| `treinar.py` | Dummy, genre-mean, Ridge, Random Forest and HistGradientBoosting; grouped 5-fold cross-validation; test metrics; permutation importance; extra experiments |
-| `prever.py` | reads `ficha.json`, validates it, predicts and explains with SHAP → `resultado.json` |
-| `processar.py` | LLM: report, chat and tool-calling assistant |
-| `analisar.py` | article analyses: how much genre, sound and artist explain; profile of the 114 genres; counterfactual experiment; "sound twins" |
+| `src/dados/preparar.py` | data cleaning (duplicates, invalid values, grouping versions of the same song, flagging zero popularity) |
+| `src/dados/explorar.py` | exploratory data analysis (figures 01–05) |
+| `src/modelo/treinar.py` | Dummy, genre-mean, Ridge, Random Forest and HistGradientBoosting; grouped 5-fold cross-validation; test metrics; permutation importance; extra experiments |
+| `src/modelo/prever.py` | reads `exemplos/ficha.json`, validates it, predicts and explains with SHAP → `exemplos/resultado.json` |
+| `src/analise/analisar.py` | article analyses: how much genre, sound and artist explain; profile of the 114 genres; counterfactual experiment; "sound twins" |
+| `src/llm/processar.py` | LLM: report, chat and tool-calling assistant |
+| `src/llm/avaliar.py` | measures whether the LLM only cites numbers present in the model output |
+| `src/verificar.py` | checks installation, data, model, prediction and (with `--llm`) the API key |
 | `app.py` | Streamlit interface: explore real songs (actual × predicted, "what if?", similar-sounding songs), form and assistant |
-| `verificar.py` | checks installation, data, model, prediction and (with `--llm`) the API key |
-| `avaliar_llm.py` | measures whether the LLM only cites numbers present in the model output |
 
 Methodology decisions are documented (in Portuguese) in
 [`docs/decisoes.md`](docs/decisoes.md).
@@ -259,12 +274,12 @@ Hyperparameters chosen by grouped 5-fold cross-validation.
   0.350; a random split inflates it by +0.016 (5 of 5 splits) through leakage
   between versions of the same song; unseen artists lower it by 0.018.
 - **LLM faithfulness:** across 90 explanations for five songs
-  (`avaliar_llm.py`), the LLM never cited a number absent from the model
+  (`src/llm/avaliar.py`), the LLM never cited a number absent from the model
   output. Intermittent errors seen during development (wrong above/below
   comparisons, wrong key names, LaTeX) were fixed by design: comparisons and
   names are computed by the program, not by the LLM.
 
-**Popularity factors (`analisar.py`, 5 splits):** genre alone R² 0.435 →
+**Popularity factors (`src/analise/analisar.py`, 5 splits):** genre alone R² 0.435 →
 + sound (the system) 0.471 → + artist history 0.575 → all 0.602. Who performs
 matters ~4× more than how the song sounds. In 79 of 114 genres the artist
 explains far more than sound; 12 genres are "flat" (almost constant
@@ -277,20 +292,25 @@ the genre (7).
 ### How to run
 
 Requirements: **Python 3.14** and an NVIDIA API key (build.nvidia.com) for the
-LLM features. The raw dataset is already in `dados/bruto/dataset.csv`.
+LLM features. The raw dataset is already in `dados/bruto/dataset.csv`. Run every
+command from the project root.
 
 ```bash
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python preparar.py
-.venv/bin/python explorar.py
-.venv/bin/python treinar.py          # ~20 min on 4 cores; --rapido for a quick test
-.venv/bin/python analisar.py         # ~3 min; factor analyses for the article
-.venv/bin/python prever.py
+.venv/bin/python -m src.dados.preparar
+.venv/bin/python -m src.dados.explorar
+.venv/bin/python -m src.modelo.treinar      # ~20 min on 4 cores; --rapido for a quick test
+.venv/bin/python -m src.analise.analisar    # ~3 min; factor analyses for the article
+.venv/bin/python -m src.modelo.prever
 export NVIDIA_API_KEY="nvapi-..."
-.venv/bin/python processar.py --modo relato    # or: chat | assistente
+.venv/bin/python -m src.verificar --llm
+.venv/bin/python -m src.llm.processar --modo relato    # or: chat | assistente
 .venv/bin/python -m streamlit run app.py
 ```
+
+To only try the app without training, run `src.dados.preparar` and put the
+`modelo.joblib` attached to the release in `modelos/modelo.joblib`.
 
 On Windows, use `.\.venv\Scripts\python.exe` instead of `.venv/bin/python` and
 `$env:NVIDIA_API_KEY = "nvapi-..."` to set the key.

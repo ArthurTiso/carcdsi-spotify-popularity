@@ -15,9 +15,9 @@ Fluxo:
      e as métricas/figuras em resultados/.
 
 Execução:
-  python treinar.py                # completo (~15-25 min em 4 núcleos)
-  python treinar.py --rapido       # busca menor, para testar o código
-  python treinar.py --com-zeros    # modelo principal treinado COM os zeros
+  python -m src.modelo.treinar                # completo (~20 min em 4 núcleos)
+  python -m src.modelo.treinar --rapido       # busca menor, para testar o código
+  python -m src.modelo.treinar --com-zeros    # modelo principal treinado COM os zeros
 """
 import argparse
 import json
@@ -46,10 +46,10 @@ from sklearn.model_selection import (GridSearchCV, GroupKFold,
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from config import (ALVO, ARQUIVO_MODELO, ARQUIVO_ORIGEM, ATRIBUTOS, BINARIAS,
-                    CATEGORICAS, DADOS_LIMPOS, DESCRICOES, GRUPO, NUMERICAS,
-                    PASTA_FIGURAS, PASTA_RESULTADOS, SEMENTE)
-from explorar import AZUL, LARANJA, TEXTO_2, salvar  # mesmo estilo de figura
+from src.config import (ALVO, ARQUIVO_METRICAS, ARQUIVO_MODELO, ATRIBUTOS, BINARIAS,
+                        CATEGORICAS, DADOS_LIMPOS, DESCRICOES, GRUPO, NUMERICAS, ORIGEM,
+                        SEMENTE)
+from src.graficos import AZUL, LARANJA, TEXTO_2, salvar  # mesmo estilo de figura
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -318,7 +318,7 @@ def experimentos_repetidos(todos, modelo_base, sementes=SEMENTES_DIVISAO):
 
 def sensibilidade_genero(modelo_base, sementes=(1, 2, 3)):
     """Refaz o sorteio do gênero (faixas em vários gêneros) com outras sementes."""
-    from preparar import preparar
+    from src.dados.preparar import preparar
     resultados = []
     for semente in sementes:
         dados, _ = preparar(semente=semente, mostrar=False)
@@ -455,14 +455,13 @@ def main():
         "popularidade_zero": "incluída" if args.com_zeros else "removida (alvo ausente)",
     }
     versoes = {"pandas": pd.__version__, "sklearn": sklearn.__version__}
-    origem = json.loads(ARQUIVO_ORIGEM.read_text(encoding="utf-8"))
     artefato = {"modelo": melhor, "nome": nome_melhor, "avaliacao": avaliacao,
                 "importancia_permutacao": importancia["media"].round(4).to_dict(),
                 "atributos": {"numericas": NUMERICAS, "binarias": BINARIAS,
                               "categoricas": CATEGORICAS},
                 "intervalos": intervalos, "categorias": categorias,
                 "contexto_treino": contexto_treino,
-                "descricoes": DESCRICOES, "origem": origem, "versoes": versoes}
+                "descricoes": DESCRICOES, "origem": ORIGEM, "versoes": versoes}
 
     if args.com_zeros:
         sufixo = "_com_zeros"
@@ -480,7 +479,7 @@ def main():
                  "versoes": versoes,
                  "busca_rapida": args.rapido,
                  "tempo_total_s": round(time.time() - inicio)}
-    caminho = PASTA_RESULTADOS / f"metricas{sufixo}.json"
+    caminho = ARQUIVO_METRICAS.with_name(f"metricas{sufixo}.json")
     caminho.write_text(json.dumps(relatorio, ensure_ascii=False, indent=2),
                        encoding="utf-8")
     print("MÉTRICAS:", caminho)

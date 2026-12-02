@@ -6,10 +6,9 @@ __pycache__/
 .env.*
 !.env.example
 
-# Gerados pelos scripts (reprodutíveis)
+# Gerados pelos scripts (reprodutíveis: python -m src.dados.preparar / src.modelo.treinar)
 dados/processado/
 modelos/
-resultados/previsoes/
 
 # Sistema / editores
 .DS_Store

@@ -1,6 +1,6 @@
 """Avalia a fidelidade numérica das explicações da LLM.
 
-Gera N relatos por configuração, alternando entre cinco músicas (ficha.json e
+Gera N relatos por configuração, alternando entre cinco músicas (exemplos/ficha.json e
 fichas típicas de samba, metal, classical e k-pop), e confere em cada um se todos os
 números citados pela LLM existem no JSON enviado a ela (aceitando
 arredondamento, números escritos em textos do JSON e as diferenças
@@ -17,8 +17,8 @@ Compara três configurações:
                    no JSON + temperatura 0 + limpeza de LaTeX
 
 Execução (precisa de NVIDIA_API_KEY):
-  python avaliar_llm.py              # 10 relatos por configuração
-  python avaliar_llm.py --n 20
+  python -m src.llm.avaliar              # 10 relatos por configuração
+  python -m src.llm.avaliar --n 20
 Resultado: resultados/avaliacao_llm.json
 """
 import argparse
@@ -27,9 +27,9 @@ import math
 import re
 import time
 
-import processar
-from config import DESCRICOES, PASTA, PASTA_RESULTADOS
-from prever import carregar_artefato, completar_ficha, prever, validar_ficha
+from src.llm import processar
+from src.config import ARQUIVO_AVALIACAO_LLM, DESCRICOES, PASTA
+from src.modelo.prever import carregar_artefato, completar_ficha, prever, validar_ficha
 
 NUMERO = re.compile(r"\d+(?:[.,]\d+)?")
 TRIVIAIS = {0, 1, 2, 3, 4, 5, 10, 100}
@@ -161,7 +161,7 @@ def main():
         print(f"  {nome:<16} número fora do JSON: {r['respostas_com_numero_fora_do_json']}/"
               f"{r['respostas']} | LaTeX: {r['respostas_com_latex']}/{r['respostas']} | "
               f"{r['tempo_medio_s']} s por resposta")
-    caminho = PASTA_RESULTADOS / "avaliacao_llm.json"
+    caminho = ARQUIVO_AVALIACAO_LLM
     caminho.write_text(json.dumps(saida, ensure_ascii=False, indent=2), encoding="utf-8")
     print("GRAVADO:", caminho.relative_to(PASTA))
 

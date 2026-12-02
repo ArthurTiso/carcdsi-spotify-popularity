@@ -1,21 +1,21 @@
 """Etapa 4 · Ler uma ficha de música, prever a popularidade e explicar com SHAP.
 
-Carrega o pipeline salvo por treinar.py (modelos/modelo.joblib), lê a ficha
-(ficha.json por padrão), valida cada campo explicitamente, calcula a
+Carrega o pipeline salvo pelo treino (modelos/modelo.joblib), lê a ficha
+(exemplos/ficha.json por padrão), valida cada campo explicitamente, calcula a
 popularidade prevista e as contribuições SHAP de cada atributo e grava tudo
-em resultado.json, que será lido pela LLM em processar.py.
+em exemplos/resultado.json, que será lido pela LLM (src/llm/processar.py).
 
 As funções carregar_artefato(), validar_ficha() e prever() também são usadas
-pela interface (app.py) e pela ferramenta chamada pela LLM (processar.py).
+pela interface (app.py) e pela ferramenta chamada pela LLM.
 
 Execução:
-  python prever.py                       # usa ficha.json
-  python prever.py --ficha outra.json
+  python -m src.modelo.prever                                  # exemplos/ficha.json
+  python -m src.modelo.prever --ficha minha.json --saida minha_previsao.json
 """
 import argparse
 import json
 import math
-from datetime import datetime
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -23,8 +23,8 @@ import pandas as pd
 import shap
 import sklearn
 
-from config import (ALVO, ARQUIVO_MODELO, ATRIBUTOS, BINARIAS, DESCRICOES, NUMERICAS, PASTA,
-                    PASTA_RESULTADOS)
+from src.config import (ALVO, ARQUIVO_MODELO, ATRIBUTOS, BINARIAS, DESCRICOES, FICHA_EXEMPLO,
+                        NUMERICAS, PASTA, RESULTADO_EXEMPLO)
 
 # Limites de domínio de cada atributo numérico (definição do Spotify).
 LIMITES = {
@@ -44,14 +44,15 @@ LIMITES_INTERPRETACAO = [
 
 
 def carregar_artefato(caminho=ARQUIVO_MODELO):
-    """Carrega somente um artefato criado por treinar.py, com as mesmas versões."""
+    """Carrega somente um artefato criado pelo treino, com as mesmas versões."""
     if not caminho.exists():
-        raise FileNotFoundError("Modelo não encontrado. Execute treinar.py primeiro.")
+        raise FileNotFoundError("Modelo não encontrado. Execute python -m src.modelo.treinar "
+                                "(ou coloque o modelo.joblib em modelos/).")
     artefato = joblib.load(caminho)
     esperadas = {"modelo", "nome", "avaliacao", "categorias", "contexto_treino",
                  "importancia_permutacao", "versoes"}
     if not isinstance(artefato, dict) or not esperadas <= artefato.keys():
-        raise ValueError("Modelo desatualizado ou incompleto. Execute treinar.py de novo.")
+        raise ValueError("Modelo desatualizado ou incompleto. Execute python -m src.modelo.treinar de novo.")
     if artefato["versoes"] != {"pandas": pd.__version__, "sklearn": sklearn.__version__}:
         raise ValueError("Use as mesmas versões de pandas/scikit-learn do treino "
                          f"({artefato['versoes']}).")
@@ -310,7 +311,8 @@ def comparar_resultados(original, modificado):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--ficha", default=str(PASTA / "ficha.json"))
+    parser.add_argument("--ficha", default=str(FICHA_EXEMPLO), help="JSON de entrada")
+    parser.add_argument("--saida", default=str(RESULTADO_EXEMPLO), help="JSON de saída")
     args = parser.parse_args()
 
     artefato = carregar_artefato()
@@ -319,12 +321,9 @@ def main():
     pacote = prever(ficha, artefato)
 
     texto = json.dumps(pacote, ensure_ascii=False, indent=2, allow_nan=False)
-    historico = PASTA_RESULTADOS / "previsoes"
-    historico.mkdir(parents=True, exist_ok=True)
-    nome = "r-" + datetime.now().strftime("%y%m%d-%H%M%S%f") + ".json"
-    (historico / nome).write_text(texto, encoding="utf-8")
-    (PASTA / "resultado.json").write_text(texto, encoding="utf-8")
-    assert json.loads((PASTA / "resultado.json").read_text(encoding="utf-8")) == pacote
+    saida = Path(args.saida)
+    saida.write_text(texto, encoding="utf-8")
+    assert json.loads(saida.read_text(encoding="utf-8")) == pacote  # gravou e reabriu
 
     p = pacote["previsao"]
     print(f"Popularidade prevista: {p['popularidade_prevista']:.1f} "
@@ -334,7 +333,8 @@ def main():
     print(f"  {'valor base':<18} {pacote['explicacao_shap']['valor_base']:8.2f}")
     for atributo, v in pacote["explicacao_shap"]["contribuicoes_por_atributo"].items():
         print(f"  {atributo:<18} {v:+8.2f}")
-    print("RESULTADO GRAVADO: resultado.json")
+    print("RESULTADO GRAVADO:", saida.resolve().relative_to(PASTA)
+          if saida.resolve().is_relative_to(PASTA) else saida)
 
 
 if __name__ == "__main__":

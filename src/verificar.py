@@ -4,16 +4,17 @@ Confere, em ordem: versões das bibliotecas, dados, modelo treinado, previsão
 com SHAP, validação da ficha e (opcional) a conexão com a LLM.
 Não altera nenhum arquivo.
 
-Execução:
-  python verificar.py          # sem chamar a LLM
-  python verificar.py --llm    # também testa a chave NVIDIA_API_KEY
+Execução (na raiz do projeto):
+  python -m src.verificar          # sem chamar a LLM
+  python -m src.verificar --llm    # também testa a chave NVIDIA_API_KEY
 """
 import argparse
 import importlib.metadata
 import json
 import sys
 
-from config import ARQUIVO_MODELO, DADOS_BRUTOS, DADOS_LIMPOS, PASTA
+from src.config import (ARQUIVO_ANALISE, ARQUIVO_MODELO, DADOS_BRUTOS, DADOS_LIMPOS,
+                        FICHA_EXEMPLO, PASTA)
 
 falhas = []
 
@@ -50,21 +51,21 @@ def dados():
     if not DADOS_BRUTOS.exists():
         raise FileNotFoundError(DADOS_BRUTOS)
     if not DADOS_LIMPOS.exists():
-        raise FileNotFoundError(f"{DADOS_LIMPOS} — execute preparar.py")
+        raise FileNotFoundError(f"{DADOS_LIMPOS} — execute python -m src.dados.preparar")
     return "bruto e processado presentes"
 
 
 def modelo_existe():
     if not ARQUIVO_MODELO.exists():
-        raise FileNotFoundError(f"{ARQUIVO_MODELO} — execute treinar.py")
+        raise FileNotFoundError(f"{ARQUIVO_MODELO} — execute python -m src.modelo.treinar "
+                                "(ou copie o modelo.joblib para modelos/)")
     return str(ARQUIVO_MODELO.relative_to(PASTA))
 
 
 def previsao():
-    from prever import carregar_artefato, prever, validar_ficha
+    from src.modelo.prever import carregar_artefato, prever, validar_ficha
     artefato = carregar_artefato()
-    ficha = validar_ficha(json.loads((PASTA / "ficha.json").read_text(encoding="utf-8")),
-                          artefato)
+    ficha = validar_ficha(json.loads(FICHA_EXEMPLO.read_text(encoding="utf-8")), artefato)
     resultado = prever(ficha, artefato)
     shap_ = resultado["explicacao_shap"]
     p = resultado["previsao"]["popularidade_prevista"]
@@ -75,9 +76,9 @@ def previsao():
 
 
 def validacao():
-    from prever import carregar_artefato, validar_ficha
+    from src.modelo.prever import carregar_artefato, validar_ficha
     artefato = carregar_artefato()
-    ficha = json.loads((PASTA / "ficha.json").read_text(encoding="utf-8"))
+    ficha = json.loads(FICHA_EXEMPLO.read_text(encoding="utf-8"))
     ruins = [{**ficha, "energy": 2}, {**ficha, "track_genre": "inexistente"},
              {**ficha, "explicit": True}, {k: v for k, v in ficha.items() if k != "tempo"}]
     for ruim in ruins:
@@ -90,7 +91,7 @@ def validacao():
 
 
 def llm():
-    import processar
+    from src.llm import processar
     cliente, modelo = processar.configurar_cliente()
     try:
         resposta = processar.responder(
@@ -110,15 +111,15 @@ def main():
     checar("Bibliotecas", versoes)
     checar("Dados", dados)
     if checar("Modelo treinado", modelo_existe):
-        checar("Previsão + SHAP (ficha.json)", previsao)
+        checar("Previsão + SHAP (exemplos/ficha.json)", previsao)
         checar("Validação da ficha", validacao)
-    analise = PASTA / "resultados" / "analise.json"
-    if analise.exists():
-        checar("Análises do artigo (analisar.py)", lambda: ", ".join(sorted(
-            k for k in json.loads(analise.read_text(encoding="utf-8"))
+    if ARQUIVO_ANALISE.exists():
+        checar("Análises do artigo", lambda: ", ".join(sorted(
+            k for k in json.loads(ARQUIVO_ANALISE.read_text(encoding="utf-8"))
             if k in ("camadas", "generos", "contrafactual", "gemeos"))))
     else:
-        print("[ -- ] Análises do artigo ainda não geradas (execute analisar.py)")
+        print("[ -- ] Análises do artigo ainda não geradas "
+              "(execute python -m src.analise.analisar)")
     if args.llm:
         checar("LLM (NVIDIA)", llm)
     else:

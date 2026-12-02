@@ -10,7 +10,8 @@ Quatro abas:
                    (tool calling) e explica o resultado.
   4. Sobre       - métricas dos modelos e figuras da análise.
 
-Execução:  streamlit run app.py
+Execução (na raiz do projeto):  streamlit run app.py
+O código do sistema fica em src/; este arquivo só monta a interface.
 (Para as funções de LLM, configure NVIDIA_API_KEY no mesmo terminal antes.)
 """
 import json
@@ -20,13 +21,13 @@ import streamlit as st
 
 import numpy as np
 
-import processar
-from analisar import padronizar_som, vizinhos_sonoros
-from config import ALVO, DESCRICOES, PASTA_FIGURAS, PASTA_RESULTADOS
-from explorar import AZUL, TEXTO_2, VERMELHO
-from prever import (TONS, anexar_musica_real, carregar_artefato, comparar_resultados,
+from src.llm import processar
+from src.analise.analisar import padronizar_som, vizinhos_sonoros
+from src.config import ALVO, ARQUIVO_METRICAS, DESCRICOES, PASTA_FIGURAS
+from src.graficos import AZUL, TEXTO_2, VERMELHO
+from src.modelo.prever import (TONS, anexar_musica_real, carregar_artefato, comparar_resultados,
                     ficha_de_linha, prever, validar_ficha)
-from treinar import carregar_dados, divisao_principal
+from src.modelo.treinar import carregar_dados, divisao_principal
 
 # Músicas conhecidas do conjunto de teste, sugeridas quando a busca está vazia.
 SUGESTOES = [("Frank Ocean", "Lost"), ("Billie Eilish", "idontwannabeyouanymore"),
@@ -422,7 +423,7 @@ def aba_sobre(artefato):
     st.write(f"**Modelo escolhido:** {artefato['nome']} · {avaliacao['divisao']} · "
              f"{avaliacao['validacao_cruzada']} · popularidade zero "
              f"{avaliacao['popularidade_zero']}.")
-    caminho = PASTA_RESULTADOS / "metricas.json"
+    caminho = ARQUIVO_METRICAS
     if caminho.exists():
         metricas = json.loads(caminho.read_text(encoding="utf-8"))
         tabela = {nome: {"RMSE (validação cruzada)": m["cv_rmse"],

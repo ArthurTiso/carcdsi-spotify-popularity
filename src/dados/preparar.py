@@ -22,13 +22,13 @@ Decisões de limpeza (justificadas em docs/decisoes.md):
   7. Marca popularidade zero (popularidade_zero = 1). Essas faixas NÃO são
      apagadas aqui: treinar.py decide se as usa (ver docs/decisoes.md).
 
-Execução:  python preparar.py
+Execução:  python -m src.dados.preparar
 """
 import json
 
 import pandas as pd
 
-from config import (ALVO, ARQUIVO_ORIGEM, DADOS_BRUTOS, DADOS_LIMPOS,
+from src.config import (ALVO, DADOS_BRUTOS, DADOS_LIMPOS,
                     RELATORIO_PREPARACAO, SEMENTE)
 
 
@@ -164,18 +164,7 @@ def main():
     RELATORIO_PREPARACAO.write_text(
         json.dumps(relatorio, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    origem = {
-        "nome": "Spotify Tracks Dataset",
-        "fonte": "https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset",
-        "autor": "Maharshi Pandya (Kaggle)",
-        "linhas_originais": relatorio["etapas"][0]["linhas"],
-        "linhas_apos_limpeza": len(dados),
-    }
-    ARQUIVO_ORIGEM.write_text(
-        json.dumps(origem, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    print("\nARQUIVOS GRAVADOS:", DADOS_LIMPOS, RELATORIO_PREPARACAO,
-          ARQUIVO_ORIGEM, sep="\n  ")
+    print("\nARQUIVOS GRAVADOS:", DADOS_LIMPOS, RELATORIO_PREPARACAO, sep="\n  ")
     print("\nPrimeiras linhas:")
     print(dados.head().to_string(index=False))
     print("\nValores ausentes (serão preenchidos no pipeline de treino):")

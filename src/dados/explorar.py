@@ -1,44 +1,18 @@
 """Etapa 2 · Análise exploratória (EDA).
 
-Lê dados/processado/spotify_limpo.csv (gerado por preparar.py) e grava as
-figuras em resultados/figuras/ e um resumo em resultados/eda.json.
+Lê dados/processado/spotify_limpo.csv (gerado pela preparação) e grava as
+figuras 01–05 em resultados/figuras/ e um resumo em resultados/eda.json.
 
-Execução:  python explorar.py
+Execução:  python -m src.dados.explorar
 """
 import json
 
-import matplotlib
-matplotlib.use("Agg")  # gera arquivos sem abrir janelas
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap
 
-from config import ALVO, DADOS_LIMPOS, NUMERICAS, PASTA_FIGURAS, PASTA_RESULTADOS
-
-# Paleta (azul = série principal; laranja = destaque; vermelho/azul = divergente)
-AZUL, LARANJA, VERMELHO = "#2a78d6", "#eb6834", "#e34948"
-CINZA_NEUTRO, TEXTO, TEXTO_2, GRADE = "#f0efec", "#0b0b0b", "#52514e", "#e4e3df"
-DIVERGENTE = LinearSegmentedColormap.from_list(
-    "azul_vermelho", [VERMELHO, CINZA_NEUTRO, AZUL])
-
-plt.rcParams.update({
-    "figure.dpi": 150, "savefig.dpi": 200, "savefig.bbox": "tight",
-    "font.size": 9, "axes.titlesize": 11, "axes.titleweight": "bold",
-    "axes.titlelocation": "left", "axes.edgecolor": TEXTO_2,
-    "axes.labelcolor": TEXTO_2, "xtick.color": TEXTO_2, "ytick.color": TEXTO_2,
-    "axes.spines.top": False, "axes.spines.right": False,
-    "axes.grid": True, "grid.color": GRADE, "grid.linewidth": 0.6,
-    "axes.axisbelow": True, "figure.facecolor": "white",
-})
-
-
-def salvar(fig, nome):
-    PASTA_FIGURAS.mkdir(parents=True, exist_ok=True)
-    caminho = PASTA_FIGURAS / nome
-    fig.savefig(caminho)
-    plt.close(fig)
-    print("FIGURA:", caminho.relative_to(PASTA_RESULTADOS.parent))
+from src.config import ALVO, DADOS_LIMPOS, NUMERICAS, PASTA_RESULTADOS
+from src.graficos import AZUL, DIVERGENTE, LARANJA, TEXTO, TEXTO_2, VERMELHO, salvar
 
 
 def histograma_popularidade(dados):

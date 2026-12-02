@@ -1,7 +1,7 @@
 """Etapa 7 · Análises para o artigo: fatores e previsibilidade da popularidade.
 
-Usa apenas o dataset (dados/processado/spotify_limpo.csv) e o modelo salvo por
-treinar.py. Quatro partes:
+Usa apenas o dataset (dados/processado/spotify_limpo.csv) e o modelo salvo pelo
+treino (modelos/modelo.joblib). Quatro partes:
 
   camadas        Quanto explicam o gênero, o som e o artista? Compara, em 5
                  divisões: média do gênero → + som (modelo do sistema) →
@@ -16,8 +16,8 @@ treinar.py. Quatro partes:
                  têm popularidades parecidas?
 
 Execução:
-  python analisar.py                   # todas as partes (~5 min em 4 núcleos)
-  python analisar.py --parte gemeos    # só uma parte
+  python -m src.analise.analisar                   # todas as partes (~3 min, 4 núcleos)
+  python -m src.analise.analisar --parte gemeos    # só uma parte
 Saída: resultados/analise.json e resultados/figuras/10..14_*.png
 """
 import argparse
@@ -30,19 +30,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupKFold
 from sklearn.neighbors import NearestNeighbors
 from sklearn.pipeline import Pipeline
 
-from config import ALVO, ATRIBUTOS, GRUPO, NUMERICAS, PASTA_RESULTADOS, SEMENTE
-from explorar import AZUL, LARANJA, TEXTO, TEXTO_2, salvar
-from prever import carregar_artefato
-from treinar import SEMENTES_DIVISAO, carregar_dados, criar_preparo, divisao_principal
+from src.config import ALVO, ARQUIVO_ANALISE, ATRIBUTOS, GRUPO, NUMERICAS, PASTA, SEMENTE
+from src.graficos import AZUL, CINZA, LARANJA, TEXTO, TEXTO_2, VERDE_AGUA, salvar
+from src.modelo.prever import carregar_artefato
+from src.modelo.treinar import SEMENTES_DIVISAO, carregar_dados, criar_preparo, divisao_principal
 
-ARQUIVO_ANALISE = PASTA_RESULTADOS / "analise.json"
-VERDE_AGUA, CINZA = "#1baf7a", "#8a8984"
 # Atributos de som (tudo menos o gênero) e os contínuos usados na distância.
 SOM = [c for c in ATRIBUTOS if c != "track_genre"]
 SOM_CONTINUO = NUMERICAS
@@ -506,7 +503,7 @@ def main():
 
     analise["tempo_ultima_execucao_s"] = round(time.time() - inicio)
     ARQUIVO_ANALISE.write_text(json.dumps(analise, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\nANÁLISE GRAVADA: {ARQUIVO_ANALISE.relative_to(PASTA_RESULTADOS.parent)}")
+    print(f"\nANÁLISE GRAVADA: {ARQUIVO_ANALISE.relative_to(PASTA)}")
 
 
 if __name__ == "__main__":

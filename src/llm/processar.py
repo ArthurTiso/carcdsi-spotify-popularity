@@ -2,11 +2,11 @@
 
 Usa o SDK da OpenAI apontando para o serviço da NVIDIA (como nas aulas).
 A LLM NÃO calcula a popularidade: ela só lê os números produzidos pelo
-modelo de ML (resultado.json) ou pede ao programa que execute o modelo
+modelo de ML (exemplos/resultado.json) ou pede ao programa que execute o modelo
 por meio de uma ferramenta (tool calling).
 
 Modos:
-  --modo relato      explica ficha.json + resultado.json (gerado por prever.py)
+  --modo relato      explica exemplos/resultado.json (gerado por src.modelo.prever)
   --modo chat        relato + conversa com histórico
   --modo assistente  descreva uma música em texto; a LLM chama a ferramenta
                      prever_popularidade, que executa o modelo de ML de verdade
@@ -16,15 +16,15 @@ Configuração (no mesmo terminal, antes de executar):
                $env:NVIDIA_MODEL = "nvidia/nemotron-3.5-bolt-e4b"   (opcional)
   Linux/macOS: export NVIDIA_API_KEY="nvapi-..."
 
-Execução:  python processar.py --modo relato | chat | assistente
+Execução:  python -m src.llm.processar --modo relato | chat | assistente
 """
 import argparse
 import json
 import os
 import re
 
-from config import ATRIBUTOS, DESCRICOES, NUMERICAS, PASTA
-from prever import carregar_artefato, completar_ficha, prever, validar_ficha
+from src.config import DESCRICOES, FICHA_EXEMPLO, NUMERICAS, RESULTADO_EXEMPLO
+from src.modelo.prever import carregar_artefato, completar_ficha, prever, validar_ficha
 
 URL_NVIDIA = "https://integrate.api.nvidia.com/v1"
 MODELO_PADRAO = "nvidia/nemotron-3.5-bolt-e4b"
@@ -50,8 +50,8 @@ Diferencie a previsão desta ficha das métricas globais do modelo (R², MAE).
 Cite os números exatamente como aparecem no JSON (já estão arredondados);
 não recalcule a previsão nem mude casas decimais.
 Não invente cálculos, dados de artistas ou previsões novas. Se perguntarem por
-uma ficha alterada, explique que é preciso executar prever.py de novo (ou usar
-o modo assistente): este chat não executa o modelo.
+uma ficha alterada, explique que é preciso rodar a previsão de novo (ou usar o
+assistente ou o simulador "e se?" do app): este chat não executa o modelo.
 Se o JSON trouxer musica_real (uma faixa real do dataset), diga o nome e o
 artista, copie a frase pronta comparacao_com_a_real e lembre que o modelo não
 conhece o artista: ele só vê o gênero e o som, então a fama do artista fica
@@ -147,12 +147,13 @@ def arredondar(objeto, casas=1):
 
 
 # ------------------------------------------------------------ relato / chat
-def ler_contexto(pasta=PASTA):
+def ler_contexto(caminho_ficha=FICHA_EXEMPLO, caminho_resultado=RESULTADO_EXEMPLO):
     """Lê a ficha e confere se ela gerou o resultado disponível."""
-    ficha = json.loads((pasta / "ficha.json").read_text(encoding="utf-8"))
-    resultado = json.loads((pasta / "resultado.json").read_text(encoding="utf-8"))
+    ficha = json.loads(caminho_ficha.read_text(encoding="utf-8"))
+    resultado = json.loads(caminho_resultado.read_text(encoding="utf-8"))
     if ficha != resultado.get("atributos"):
-        raise ValueError("A ficha mudou. Execute prever.py antes de chamar a LLM.")
+        raise ValueError("A ficha mudou. Execute python -m src.modelo.prever antes de "
+                         "chamar a LLM.")
     return ficha, resultado
 
 

@@ -1,12 +1,13 @@
-"""Configurações compartilhadas por todos os scripts do projeto.
+"""Configurações compartilhadas por todos os módulos do projeto.
 
-Centraliza caminhos, nomes de colunas e a semente aleatória, para que
-preparar.py, explorar.py, treinar.py, prever.py e processar.py usem
-exatamente as mesmas definições.
+Centraliza caminhos, nomes de colunas e a semente aleatória, para que a
+preparação, o treino, a previsão, as análises, a LLM e o app usem exatamente
+as mesmas definições.
 """
 from pathlib import Path
 
-PASTA = Path(__file__).resolve().parent
+# Raiz do projeto (este arquivo fica em src/config.py)
+PASTA = Path(__file__).resolve().parent.parent
 
 # Caminhos
 DADOS_BRUTOS = PASTA / "dados" / "bruto" / "dataset.csv"
@@ -16,7 +17,22 @@ ARQUIVO_MODELO = PASTA_MODELOS / "modelo.joblib"
 PASTA_RESULTADOS = PASTA / "resultados"
 PASTA_FIGURAS = PASTA_RESULTADOS / "figuras"
 RELATORIO_PREPARACAO = PASTA_RESULTADOS / "preparacao.json"
-ARQUIVO_ORIGEM = PASTA / "dados" / "origem.json"
+ARQUIVO_METRICAS = PASTA_RESULTADOS / "metricas.json"
+ARQUIVO_ANALISE = PASTA_RESULTADOS / "analise.json"
+ARQUIVO_AVALIACAO_LLM = PASTA_RESULTADOS / "avaliacao_llm.json"
+PASTA_EXEMPLOS = PASTA / "exemplos"
+FICHA_EXEMPLO = PASTA_EXEMPLOS / "ficha.json"          # entrada de prever
+RESULTADO_EXEMPLO = PASTA_EXEMPLOS / "resultado.json"  # saída de prever / entrada da LLM
+
+# Origem do dataset (gravada junto com o modelo e citada nas explicações)
+ORIGEM = {
+    "nome": "Spotify Tracks Dataset",
+    "autor": "Maharshi Pandya",
+    "fonte": "https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset",
+    "espelho": "https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset",
+    "licenca": "BSD (cartão do dataset no Hugging Face)",
+    "coleta": "2022, atributos de áudio da API Web do Spotify",
+}
 
 # Reprodutibilidade (mesma semente usada nas aulas)
 SEMENTE = 42

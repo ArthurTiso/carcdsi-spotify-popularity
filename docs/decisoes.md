@@ -3,6 +3,10 @@
 Decisões técnicas e a justificativa de cada uma. Este arquivo serve de base
 para a seção de Metodologia e de Discussão do artigo.
 
+Os módulos citados ficam em `src/`: `dados/` (preparar, explorar),
+`modelo/` (treinar, prever), `analise/` (analisar) e `llm/` (processar,
+avaliar); a interface é o `app.py`, na raiz. Comandos no README.
+
 ## D1 · Duplicatas por `track_id` (preparar.py)
 
 - **Fato:** o CSV tem 114.000 linhas, mas só 89.741 `track_id` únicos. A mesma
@@ -48,7 +52,7 @@ para a seção de Metodologia e de Discussão do artigo.
     demais (`resultados/eda.json`, chave `media_atributos_zero_vs_demais`).
 - **Decisão:** tratar `popularity = 0` como **alvo ausente** e treinar o modelo
   principal **sem essas faixas**. Como experimento de comparação, treinar
-  também com os zeros (`python treinar.py --com-zeros`) e reportar ambos.
+  também com os zeros (`python -m src.modelo.treinar --com-zeros`) e reportar ambos.
 
 ## D4 · Valores inválidos (preparar.py)
 
@@ -185,12 +189,12 @@ escolhidos, e as diferenças foram calculadas par a par.
   MAE 9,22–9,24. A escolha do gênero para faixas em vários gêneros não muda as
   conclusões.
 
-## Avaliação da LLM (avaliar_llm.py)
+## Avaliação da LLM (avaliar.py)
 
-`avaliar_llm.py` gera relatos com a LLM (`nvidia/nemotron-3.5-bolt-e4b`) e
+`src/llm/avaliar.py` gera relatos com a LLM (`nvidia/nemotron-3.5-bolt-e4b`) e
 confere automaticamente se cada número citado existe no JSON enviado a ela
 (aceitando arredondamento e as diferenças previsão − médias). Rodada final:
-30 relatos por configuração, alternando cinco músicas (pop da `ficha.json` e
+30 relatos por configuração, alternando cinco músicas (pop da `exemplos/ficha.json` e
 fichas típicas de samba, metal, classical e k-pop) — `resultados/avaliacao_llm.json`.
 
 | Configuração | Número fora do JSON | Resposta com LaTeX | Tempo médio |
