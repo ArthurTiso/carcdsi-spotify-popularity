@@ -5,22 +5,17 @@
 | `artigo.tex` | texto do artigo (português, com Resumo e Abstract) |
 | `referencias.bib` | referências — **conferir autores, títulos e anos antes de entregar** |
 | `figuras/` | cópias das figuras de `resultados/figuras/` e uma tela da interface |
+| `sbc-template.sty` | estilo oficial do modelo da SBC (versão de dezembro de 2017) |
+| `sbc.bst` | estilo das referências do modelo da SBC (citações no formato `[Autor Ano]`) |
 
-## Arquivos do modelo da SBC (necessários para compilar)
-
-O `artigo.tex` usa `\usepackage{sbc-template}` e `\bibliographystyle{sbc}`.
-Coloque nesta pasta os dois arquivos oficiais do modelo da SBC:
-
-- `sbc-template.sty`
-- `sbc.bst`
-
-Eles vêm no modelo **SBC Conferences Template** do Overleaf
-(*Open as Template* → *Menu* → *Download* → *Source*).
+O `sbc.bst` é o arquivo distribuído com o modelo da SBC. Esta cópia é idêntica
+às de oito repositórios públicos independentes que usam o modelo, e o formato
+das citações confere com o PDF oficial do modelo.
 
 ## Como compilar
 
-**Overleaf:** crie um projeto em branco, envie o conteúdo desta pasta (com os
-dois arquivos acima) e compile. O documento principal é `artigo.tex`.
+**Overleaf:** crie um projeto em branco, envie o conteúdo desta pasta e
+compile. O documento principal é `artigo.tex`.
 
 **Local (TeX Live):**
 

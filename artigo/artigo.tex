@@ -1,11 +1,13 @@
 \documentclass[12pt]{article}
 
 \usepackage{sbc-template}
-\usepackage{graphicx,url}
+\usepackage{graphicx}
+\usepackage{xurl}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[brazil]{babel}
 \usepackage{booktabs}
+\usepackage{amsmath}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 
@@ -18,7 +20,7 @@
 \author{Arthur de Morais Marques\inst{1}, Vinícius Francisco Garcia Sobral\inst{1}}
 
 \address{Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP)\\
-  São Paulo -- SP -- Brasil
+  Câmpus Caraguatatuba -- Caraguatatuba -- SP -- Brasil
   \email{\{arthur.morais,vinicius.francisco\}@aluno.ifsp.edu.br}
 }
 
@@ -104,10 +106,10 @@ concluíram que essa ``ciência'' ainda não estava estabelecida
 atributos de áudio na classificação de sucessos de música eletrônica
 \cite{herremans:2014}, com redes convolucionais aplicadas ao sinal de áudio
 \cite{yang:2017} e com arquiteturas que combinam áudio, letra e metadados
-\cite{martin:2020}. Interiano et al. analisaram décadas de paradas
+\cite{martin:2020}. Interiano et~al.\ analisaram décadas de paradas
 de sucesso e encontraram tendências nos atributos acústicos das músicas bem
 colocadas, com previsibilidade apenas parcial \cite{interiano:2018}. Em
-direção complementar, o experimento de Salganik et al. mostrou que a
+direção complementar, o experimento de Salganik et~al.\ mostrou que a
 influência social aumenta a desigualdade e a imprevisibilidade do sucesso
 \cite{salganik:2006}.
 
@@ -257,8 +259,10 @@ $n/(n+5)$; para as faixas do próprio treino, ele é calculado fora da partiçã
 nesta análise: o sistema prevê somente a partir do gênero e do som.
 
 \textbf{Tipologia dos gêneros.} Para cada gênero, calculamos quanto o som e o
-artista explicam da variação dentro do gênero ($R^2$ intragênero, isto é,
-$1 - \mathrm{SSE}_{\mathrm{modelo}}/\mathrm{SSE}_{\mathrm{média\ do\ gênero}}$),
+artista explicam da variação dentro do gênero pelo $R^2$ intragênero,
+\[
+  R^2_{\text{intra}} = 1 - \frac{\mathrm{SSE}_{\text{modelo}}}{\mathrm{SSE}_{\text{média do gênero}}},
+\]
 juntando as previsões de teste das cinco divisões. Um gênero é \emph{plano} se o
 desvio-padrão da popularidade é menor que 6 pontos; \emph{de artista} se o
 $R^2$ do artista supera o do som em pelo menos 0,10; \emph{de som} se o $R^2$ do
@@ -465,13 +469,13 @@ típico do gênero no treino.
 \centering
 \begin{tikzpicture}[
   caixa/.style={draw, rounded corners, align=center, font=\small,
-    minimum height=1.05cm, text width=2.45cm},
+    minimum height=1.05cm, text width=2.9cm},
   seta/.style={-{Stealth}, thick},
   rotulo/.style={font=\scriptsize, fill=white, inner sep=1pt}]
   \node[caixa] (dados) {Dataset\\114 mil faixas};
-  \node[caixa, right=0.55cm of dados] (prep) {Preparação\\grupos e zeros};
-  \node[caixa, right=0.55cm of prep] (treino) {Treino\\5 modelos};
-  \node[caixa, right=0.55cm of treino] (prever) {Previsão\\+ SHAP};
+  \node[caixa, right=0.6cm of dados] (prep) {Preparação\\grupos e zeros};
+  \node[caixa, right=0.6cm of prep] (treino) {Treino\\5 modelos};
+  \node[caixa, right=0.6cm of treino] (prever) {Previsão\\+ SHAP};
   \node[caixa, below=1.5cm of prever] (fatos) {Fatos prontos\\(JSON)};
   \node[caixa, below=1.5cm of prep] (llm) {LLM (NVIDIA)\\redige o texto};
   \node[caixa, below=1.5cm of dados] (app) {Interface\\(Streamlit)};
@@ -498,7 +502,7 @@ conhece o artista, coerente com os resultados da seção anterior.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=.72\textwidth]{interface_explorar.png}
+\includegraphics[width=.62\textwidth]{interface_explorar.png}
 \caption{Aba ``Explorar músicas'': popularidade real e prevista e
   contribuições SHAP de uma faixa do teste}
 \label{fig:interface}
