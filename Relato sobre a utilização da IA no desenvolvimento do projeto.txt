@@ -1,0 +1,18 @@
+O uso da IA no do projeto se deu de forma majoritária no desenvolvimento de código e na realização do artigo científico.
+
+As IA's utilizadas foram Claude Code para programação e edição de vídeo 
+Gemini para criação de roteiro do pitch
+
+Todo seu uso se deu de forma supervisionado, onde, todas as instruções foram claras, diretas, e seguindo um planejamento a risca, além de não permitir que a IA tomasse nenhuma decisão sobre o projeto em si, apenas sendo um auxiliar e agilizador de processor que faríamos, mas de forma mais lenta e demorada.
+
+Além disso, para garantir confiabilidade nas suas ações, a IA foi munida com todo o contexto sobre o projeto, indo desde uma explicação via texto dele, até PDFs e slides disponibilizados em aula, permitindo que ela não utilizasse nada que não fosse visto ou aprendido em sala de aula.
+
+Ademais, com o projeto já pronto, ela auxiliou na criação do artigo científico, realizando a escrita direta, com base nos pedidos, direcionamentos e o .tex base, além de também servir como editor para o vídeo do pitch.
+
+A ação humana se deu majoritariamente no controle da IA e decisões do projeto, deixando a parte "mecânica" para elas.
+
+
+Para verificar o uso da IA, realizamos testes constantes em tudo que era feito, e questionamentos para ela com explicações de cada mudança realizada.
+
+
+Ademais, o uso de IA deve sempre ser como um auxílio, sempre sendo guiada e permitindo uma produção mais rápida, mas sempre com pausas e checkups constantes.
