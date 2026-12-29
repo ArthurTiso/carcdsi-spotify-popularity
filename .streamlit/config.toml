@@ -4,5 +4,31 @@ toolbarMode = "viewer"   # esconde o botão Deploy e o menu de desenvolvedor
 [browser]
 gatherUsageStats = false
 
+[server]
+enableStaticServing = true   # serve a fonte em static/ (funciona sem internet)
+
 [theme]
-primaryColor = "#2a78d6"
+base = "dark"
+primaryColor = "#3ddc84"
+backgroundColor = "#101513"
+secondaryBackgroundColor = "#1b2320"
+textColor = "#eef4f0"
+borderColor = "#2c3833"
+linkColor = "#3ddc84"
+font = "Figtree, sans-serif"
+headingFontWeights = [700, 700, 650]
+headingFontSizes = ["2rem", "1.5rem", "1.15rem"]
+baseRadius = "10px"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Figtree"
+url = "app/static/figtree-latin-ext.woff2"
+weight = "300 900"
+unicodeRange = "U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Figtree"
+url = "app/static/figtree-latin.woff2"
+weight = "300 900"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215"

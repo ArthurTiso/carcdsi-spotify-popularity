@@ -1,0 +1,91 @@
+/* Folha de estilo da interface. As cores básicas ficam em .streamlit/config.toml;
+   aqui estão o layout e os componentes desenhados em HTML (componentes.py). */
+:root {
+  --tinta: #eef4f0;
+  --tinta-2: #a3b3aa;
+  --linha: #2c3833;
+  --fundo-2: #1b2320;
+  --painel: #1b2622;
+  --painel-2: #a3b3aa;
+  --real: #3ddc84;
+  --prevista: #ffffff;
+  --genero: #f5b84b;
+}
+
+[data-testid="stMainBlockContainer"] { max-width: 1180px; padding-top: 2.25rem; padding-bottom: 4rem; }
+[data-testid="stHeader"] { background: transparent; }
+
+/* Texto escuro sobre o verde vivo dos botões principais (o branco teria pouco contraste) */
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"] :is(p, span) { color: #08130d !important; }
+
+/* Cabeçalho */
+.topo { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-end; justify-content: space-between; }
+.topo h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: 0; padding: 0; text-wrap: balance; }
+.topo p { margin: .35rem 0 0; color: var(--tinta-2); }
+.topo .titulo { flex: 1 1 33rem; }
+.topo .fatos { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+.topo .fatos span { display: block; font-size: .8rem; color: var(--tinta-2); }
+.topo .fatos b { font-weight: 600; font-size: .9rem; }
+
+/* Abas principais */
+[data-testid="stTabs"] [role="tab"] p { font-size: 1rem; font-weight: 600; }
+[data-testid="stTabs"] [role="tablist"] { gap: 1.5rem; }
+
+/* Painel da música: números + régua de 0 a 100 */
+.painel { background: var(--painel); color: #fff; border-radius: 16px; padding: 1.75rem 2rem 1.5rem; }
+.painel h2 { color: #fff; font-size: 1.9rem; line-height: 1.15; letter-spacing: -.02em; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.painel .sub { color: var(--painel-2); margin: .35rem 0 0; }
+.numeros { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 1.5rem 0 1.4rem; }
+.numeros .rotulo { display: flex; align-items: center; gap: .5rem; color: var(--painel-2); font-size: .92rem; }
+.numeros .valor { font-size: 2.6rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.numeros .nota { color: var(--painel-2); font-size: .88rem; }
+.marca { box-sizing: border-box; display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.marca.real { background: var(--real); }
+.marca.prevista { background: var(--painel); border: 4px solid var(--prevista); }
+.marca.genero { background: var(--genero); width: 4px; border-radius: 2px; }
+.regua { position: relative; height: 26px; margin: 0 9px; }
+.regua .trilho { position: absolute; inset: 10px -9px; border-radius: 3px; background: rgba(255,255,255,.16); }
+.regua .faixa { position: absolute; top: 5px; bottom: 5px; border-radius: 4px; background: rgba(255,255,255,.24); }
+.regua .marca { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; box-shadow: 0 0 0 2px var(--painel); }
+.regua .marca.genero { width: 4px; height: 26px; }
+.regua .marca.prevista { z-index: 1; }
+.regua .marca.real { z-index: 2; }
+.escala { position: relative; height: 1.3em; margin: .35rem 9px 0; color: var(--painel-2); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.painel .legenda { color: var(--painel-2); font-size: .88rem; margin: .8rem 0 0; }
+.painel.compacto { padding: 1.35rem 1.5rem 1.2rem; }
+.painel.compacto h2 { font-size: 1.2rem; }
+.painel.compacto .numeros { gap: .8rem 2rem; margin: 1rem 0 1.1rem; }
+.painel.compacto .valor { font-size: 2rem; }
+
+.escala span { position: absolute; transform: translateX(-50%); }
+.painel { margin-bottom: .75rem; }
+
+/* Títulos de seção e de grupo de controles */
+.secao { margin-top: 1.75rem; }
+.secao h2 { font-size: 1.4rem; letter-spacing: -.01em; margin: 0; padding: 0; }
+.secao p { margin: .3rem 0 0; color: var(--tinta-2); max-width: 78ch; text-wrap: pretty; }
+.secao.primeira { margin-top: .25rem; }
+[data-testid="stCaptionContainer"] { color: var(--tinta-2); opacity: 1; }
+.grupo { font-weight: 700; margin: 0; padding-bottom: .4rem; border-bottom: 1px solid var(--linha); }
+
+/* Lista "de → para" do simulador */
+.mudancas { width: 100%; border-collapse: collapse; }
+.mudancas td { padding: .45rem 0; border: 0; border-bottom: 1px solid var(--linha); }
+.mudancas td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mudancas .de { color: var(--tinta-2); font-weight: 400; }
+.vazio { background: var(--fundo-2); border-radius: 12px; padding: 1.25rem 1.4rem; color: var(--tinta-2); }
+.vazio b { display: block; color: var(--tinta); margin-bottom: .2rem; }
+
+/* Em telas largas, o resultado acompanha a rolagem dos controles */
+@media (min-width: 900px) {
+  [data-testid="stColumn"]:has(.st-key-lado_e_se), [data-testid="stColumn"]:has(.st-key-lado_form) {
+    position: sticky; top: 4rem; align-self: flex-start;
+  }
+}
+@media (max-width: 640px) {
+  .painel { padding: 1.25rem 1.2rem; }
+  .painel h2 { font-size: 1.5rem; }
+  .numeros { gap: .9rem 1.75rem; }
+  .numeros .valor { font-size: 2rem; }
+  [data-testid="stTabs"] [role="tablist"] { gap: 1rem; }
+}

@@ -199,7 +199,9 @@ Observações:
 │   ├── dados/               # preparar.py, explorar.py
 │   ├── modelo/              # treinar.py, prever.py
 │   ├── analise/             # analisar.py
-│   └── llm/                 # processar.py, avaliar.py
+│   ├── llm/                 # processar.py, avaliar.py
+│   └── interface/           # componentes.py (painel, SHAP), estilo.css
+├── static/                  # fonte Figtree (licença OFL), servida pelo app
 ├── dados/
 │   ├── bruto/dataset.csv    # original do Kaggle
 │   └── processado/          # gerado pela preparação (não versionado)
