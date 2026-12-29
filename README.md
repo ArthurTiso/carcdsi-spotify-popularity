@@ -166,10 +166,14 @@ export NVIDIA_API_KEY="nvapi-..."
 .venv/bin/python -m streamlit run app.py
 ```
 
-**Atalho para só testar o app (sem treinar):** depois de instalar e rodar
-`src.dados.preparar`, coloque o `modelo.joblib` anexado à release em
-`modelos/modelo.joblib` e abra o app. As figuras e os resultados do artigo já
-estão versionados em `resultados/`.
+**Atalho para só testar o app (sem treinar):** o modelo treinado está em
+`modelos/modelo.joblib` e o app gera os dados limpos na primeira abertura; basta
+instalar e abrir o app. As figuras e os resultados do artigo já estão
+versionados em `resultados/`.
+
+**App publicado:** <https://carcdsi-spotify-popularity.streamlit.app/> (Streamlit
+Community Cloud, atualizado a cada envio para a `main`). A chave da LLM fica nos
+*Secrets* do app, como `NVIDIA_API_KEY = "nvapi-..."`, nunca no repositório.
 
 Observações:
 
@@ -205,7 +209,7 @@ Observações:
 ├── dados/
 │   ├── bruto/dataset.csv    # original do Kaggle
 │   └── processado/          # gerado pela preparação (não versionado)
-├── modelos/                 # gerado pelo treino (não versionado)
+├── modelos/modelo.joblib    # modelo treinado (gerado por treinar.py)
 ├── exemplos/                # ficha.json (entrada) e resultado.json (saída de prever)
 ├── resultados/              # métricas e análises (JSON) e figuras 01–13
 ├── artigo/                  # artigo no modelo da SBC (artigo.tex, referencias.bib, figuras, estilos da SBC)
@@ -312,8 +316,9 @@ export NVIDIA_API_KEY="nvapi-..."
 .venv/bin/python -m streamlit run app.py
 ```
 
-To only try the app without training, run `src.dados.preparar` and put the
-`modelo.joblib` attached to the release in `modelos/modelo.joblib`.
+To only try the app, install and open it: the trained model is in
+`modelos/modelo.joblib` and the app prepares the data on first launch. Online:
+<https://carcdsi-spotify-popularity.streamlit.app/>.
 
 On Windows, use `.\.venv\Scripts\python.exe` instead of `.venv/bin/python` and
 `$env:NVIDIA_API_KEY = "nvapi-..."` to set the key.

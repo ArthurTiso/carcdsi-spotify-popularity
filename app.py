@@ -24,7 +24,8 @@ import streamlit as st
 
 from src.llm import processar
 from src.analise.analisar import padronizar_som, vizinhos_sonoros
-from src.config import ALVO, ARQUIVO_METRICAS, DESCRICOES, PASTA_FIGURAS
+from src.config import ALVO, ARQUIVO_METRICAS, DADOS_LIMPOS, DESCRICOES, PASTA_FIGURAS
+from src.dados import preparar
 from src.interface.componentes import (NOMES, aplicar_estilo, br, cabecalho, grupo, lista_mudancas,
                                        mostrar_shap, painel, secao, vazio)
 from src.modelo.prever import (TONS, anexar_musica_real, carregar_artefato, comparar_resultados,
@@ -156,9 +157,11 @@ def chamar_llm(mensagens):
 
 
 # --------------------------------------------------------- explorar músicas
-@st.cache_resource
+@st.cache_resource(show_spinner="Preparando os dados (só na primeira vez)...")
 def dados_explorar():
     """Dataset limpo, índices do teste (mesma divisão do treino) e som padronizado."""
+    if not DADOS_LIMPOS.exists():  # ex.: servidor recém-criado, só com o repositório
+        preparar.main()
     dados = carregar_dados()
     _, teste = divisao_principal(dados)
     return dados, dados.index[teste], padronizar_som(dados)

@@ -4,11 +4,14 @@ __pycache__/
 *.pyc
 .env
 .env.*
+.streamlit/secrets.toml
 !.env.example
 
 # Gerados pelos scripts (reprodutíveis: python -m src.dados.preparar / src.modelo.treinar)
+# O modelo treinado é versionado para o app publicado abrir sem treinar.
 dados/processado/
-modelos/
+modelos/*
+!modelos/modelo.joblib
 
 # Sistema / editores
 .DS_Store
